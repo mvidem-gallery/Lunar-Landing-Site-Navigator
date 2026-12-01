@@ -217,6 +217,21 @@ tasks:
       - "Add `#surface-timeline-mount` (`sceneConsole` with Play/Pause, speed selector `1 hr/s` / `6 hr/s` / `1 d/s`, mission duration pill, UTC readout, `[Landing .. Mission end]` scrubber, `SUN` & `EARTH` visibility interval track canvases, totals, and live time marker) into `#bottom-dock` (shown in `body.surface-mode` while `#timeline-mount` remains for Lunar/Cislunar) and wire `SurfaceViewport` to drive it."
       - "Verify `npm run build` succeeds with zero errors."
 
+  - id: T-020
+    owner: frontend
+    status: done
+    title: Fix Moon polar surface distortion with Polar Stereographic NASA LRO WAC caps
+    branch: frontend/fix-moon-polar-surface-maps
+    targets:
+      - src/core/moonPolarCap.js
+      - src/core/quadtreeTileManager.js
+      - src/lunar-horizon/imagery.js
+    depends_on: []
+    acceptance:
+      - "Create `src/core/moonPolarCap.js` (integrated into `QuadtreeTileManager` in `src/core/quadtreeTileManager.js`) rendering North (`+74°..+90°`) and South (`-74°..-90°`) Polar Stereographic spherical cap meshes with planar stereographic `(x, y)` UVs so there is zero equirectangular pole pinch/starburst."
+      - "Reuse `imageryCoordinates` / `imageryPlan` projection math from `src/lunar-horizon/imagery.js` to fetch real `NP` and `SP` Polar Stereographic tiles (`LRO_WAC_Mosaic_NPole60_100m_v02` and `SPole60_100m_v02`) from `/api/lunar-horizon/imagery` and composite high-resolution polar textures (upgrading zoom when the camera is close to a pole)."
+      - "Share `sharedUniforms` (solar lighting, bump relief, Earthshine, illumination heatmap, coordinate grid) with smooth radial alpha feathering across `74°–77°` into the equirectangular quadtree, and verify `npm run build` succeeds."
+
   - id: T-018
     owner: frontend
     status: done
