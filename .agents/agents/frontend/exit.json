@@ -1,5 +1,5 @@
 {
   "status": "DONE",
-  "summary": "Removed surface loading window, fixed mode-switch layout bugs (activeSurface reset on exit, ai-tab-active width scoping, left-collapsed sync), and integrated surface quick-point & telemetry HUD into main UI top-floating-bar.",
-  "task_id": "T-005"
+  "summary": "Fixed Surface HUD overlap in embedded lunar-horizon (compact/scrollable right-toolbar, wrapping bottom-top-row, offset webgl-notice, responsive left-dock auto-collapse, cache-busted client assets) and made main UI top-floating-bar header width responsive across left-collapsed and narrow viewports; verified npm run build.",
+  "task_id": "T-007"
 }
