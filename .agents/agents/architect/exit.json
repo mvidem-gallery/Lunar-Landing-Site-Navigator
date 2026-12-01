@@ -1,4 +1,4 @@
 {
   "status": "DONE",
-  "summary": "Optimized Moon polar visualization performance (T-021): pruned EQ quadtree subdivision under opaque polar caps and optimized MoonPolarCap compositing/caching/throttling."
+  "summary": "Reviewed CHG-FE-015/016 and merged T-022: removed MoonPolarCap changes and restored QuadtreeTileManager & imagery.js to pre-T-020 state."
 }

@@ -248,7 +248,7 @@ tasks:
 
   - id: T-022
     owner: frontend
-    status: ready
+    status: done
     title: Remove MoonPolarCap polar surface changes (T-020/T-021) and restore QuadtreeTileManager & imagery.js to pre-T-020 state
     branch: frontend/revert-moon-polar-caps
     targets:

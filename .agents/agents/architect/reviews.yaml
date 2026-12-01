@@ -120,3 +120,17 @@ reviews:
     patch_id: 29b46e1c1ac75e7cc33d650535642ca0ceaac6fc
     verdict: reviewed-ok
     summary: Implemented Polar Stereographic North/South LRO WAC caps (src/core/moonPolarCap.js) integrated into QuadtreeTileManager using projection helpers from src/lunar-horizon/imagery.js with z=2 base, z=5 close-up detail, sharedUniforms lighting/grid/heatmap, and 74-77 deg radial alpha feathering (T-020).
+  - change_id: CHG-FE-015
+    role: frontend
+    class: medium
+    commit_sha: a27d3ff148070c18f0ea127b078bab937d46959f
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Polar cap performance optimization (T-021, superseded by T-022 revert).
+  - change_id: CHG-FE-016
+    role: frontend
+    class: big
+    commit_sha: 84261a29be4b1165c4c83b33c79fe71b3d74903e
+    patch_id: 861a2da6be33561c955147b64b3f17b2bb9f5726
+    verdict: reviewed-ok
+    summary: Deleted src/core/moonPolarCap.js and cleanly restored src/core/quadtreeTileManager.js and src/lunar-horizon/imagery.js to pre-T-020 state (T-022).
