@@ -10,10 +10,10 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- None
+- `T-022` (`frontend`, **ready**): Remove MoonPolarCap polar surface changes (T-020/T-021) and restore QuadtreeTileManager & imagery.js to pre-T-020 state
 
 ## Ready to Launch in Parallel
-- None
+- `frontend` -> `T-022`: Remove MoonPolarCap polar surface changes (T-020/T-021) and restore QuadtreeTileManager & imagery.js to pre-T-020 state
 
 ## Review SLA Queue (Backend)
 - None
