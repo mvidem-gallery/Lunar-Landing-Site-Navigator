@@ -2,11 +2,11 @@
 - **Prompt Integration Branch:** `prompt/redesign-ai-report` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
-- **Unreviewed Cap Status:** Backend `0/3` | Frontend `1/3`
+- **Unreviewed Cap Status:** Backend `0/3` | Frontend `2/3`
 
 ## Last Sub-Run Exit Signals
 - `backend`: **DONE** (task `T-008`) — Verified report esbuild bridge and trajectory LWP runner against initialized submodules, added worktree/uninitialized-submodule diagnostics and gateway tests (12/12 passing).
-- `frontend`: **DONE** (task `T-009`) — Completed T-009: added ResizeObserver on trackWrapEl (disconnected in dispose()) to prevent canvas stretching on dock/tab resize, added 60d/90d tick interval candidates with targetMinSpacingPx=175, and guarded major tick labels against left-edge clipping and horizontal collisions in src/interaction/timelineController.js. Verified npm run build succeeds.
+- `frontend`: **DONE** (task `T-010`) — Redesigned AI Report panel in src/interaction/aiReportPanel.css to match SpaceX Flight-Deck tokens (--hud-bg-elevated, --hud-bg-card, --hud-border, --hud-border-strong, backdrop-filter, --radius-xs, --sx-* semantic tint pills), typography (--font-sans, --font-mono, tabular-nums), and responsive drawer layout while preserving all report bindings and actions; verified npm run build passes.
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
@@ -20,6 +20,7 @@
 
 ## Review SLA Queue (Frontend)
 - `CHG-FE-004` [medium] (`frontend/fix-timeline-resize-and-labels`): Add ResizeObserver on timeline trackWrapEl and guard major tick labels against left-edge clipping and horizontal collisions (non-breaking, non-structural bugfix for T-009)
+- `CHG-FE-005` [medium] (`frontend/redesign-ai-report`): Redesign AI Report panel CSS to match SpaceX Flight-Deck tokens, typography, semantic tint pills, and responsive drawer layout (non-breaking, non-structural styling update for T-010)
 
 ## Draft Questions & Proposals to Promote
 - No draft questions
