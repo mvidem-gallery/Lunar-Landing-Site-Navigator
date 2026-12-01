@@ -1,7 +1,7 @@
 # Frontend Startup Digest
 - **approved_contract_sha:** `null` (sync `.agents/packages/api-client/` to this SHA)
 - **latest_codegen_sha:** `null`
-- **Unreviewed Changes:** `0/3` (4th forces `AWAITING_REVIEW`)
+- **Unreviewed Changes:** `1/3` (4th forces `AWAITING_REVIEW`)
 
 ## Assigned Tasks
 - `T-017` [ready] (`frontend/surface-mission-controls-placement`): Match Surface mode mission controls and collapsible right toolbar placement in Main UI
