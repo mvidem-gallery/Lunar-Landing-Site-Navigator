@@ -221,9 +221,7 @@ export class QuadtreeTileManager {
     this.viewMode =
       mode === VIEW_MODES.CISLUNAR || mode === 'CISLUNAR_VIEW'
         ? VIEW_MODES.CISLUNAR
-        : mode === VIEW_MODES.POINT || mode === 'POINT_VIEW'
-          ? VIEW_MODES.POINT
-          : VIEW_MODES.LUNAR;
+        : VIEW_MODES.LUNAR;
     return this.viewMode;
   }
 

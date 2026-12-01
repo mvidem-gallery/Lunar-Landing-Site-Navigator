@@ -4,3 +4,8 @@ changes:
     branch: frontend/unified-ui-shell
     status: active
     summary: Rebuild unified UI shell (src/shell/) and API client layer (src/api/) preserving 3D Moon design, integrated with index.html, src/main.js, and src/style.css
+  - id: CHG-FE-002
+    class: big
+    branch: frontend/direct-surface-mode
+    status: active
+    summary: Remove Point mode and launch Surface mode directly inside the main UI across constants, sceneManager, uiController, missionPanel, surfaceContextMenu, lunarHorizonModal, lunar-horizon/client, and shell

@@ -51,12 +51,6 @@ export class UIController {
     this.viewModeBtns = Array.from(document.querySelectorAll('[data-view-mode]'));
     this.bottomDock = document.getElementById('bottom-dock');
 
-    // Point View HUD
-    this.pointViewHud = document.getElementById('point-view-hud');
-    this.pointViewCoordsEl = document.getElementById('point-view-coords');
-    this.pointViewMetaEl = document.getElementById('point-view-meta');
-    this.pointViewActionBtns = Array.from(document.querySelectorAll('[data-pv-action]'));
-
     // Легенда кольорів фаз траєкторії у нижній панелі (Cislunar View)
     this.trajPhaseLegendEl = document.getElementById('traj-phase-legend');
 
@@ -135,7 +129,6 @@ export class UIController {
     this.flyToCallback = null;
     this.viewModeChangeCallback = null;
     this.surfaceModeCallback = null;
-    this.pointViewActionCallback = null;
     this.cislunarFocusChangeCallback = null;
     this.searchProvider = null;
     this.topMissionClickCallback = null;
@@ -174,23 +167,19 @@ export class UIController {
     this.viewModeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const rawMode = btn.dataset.viewMode;
-        if (rawMode === 'SURFACE') {
-          this.surfaceModeCallback?.();
+        if (rawMode === VIEW_MODES.SURFACE || rawMode === 'SURFACE_VIEW') {
+          if (this.surfaceModeCallback) {
+            this.surfaceModeCallback();
+          } else {
+            this.viewModeChangeCallback?.(VIEW_MODES.SURFACE);
+          }
           return;
         }
         const mode =
-          rawMode === VIEW_MODES.CISLUNAR
+          rawMode === VIEW_MODES.CISLUNAR || rawMode === 'CISLUNAR_VIEW'
             ? VIEW_MODES.CISLUNAR
-            : rawMode === VIEW_MODES.POINT
-              ? VIEW_MODES.POINT
-              : VIEW_MODES.LUNAR;
+            : VIEW_MODES.LUNAR;
         this.viewModeChangeCallback?.(mode);
-      });
-    });
-
-    this.pointViewActionBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        this.pointViewActionCallback?.(btn.dataset.pvAction);
       });
     });
 
@@ -577,9 +566,14 @@ export class UIController {
 
   setSurfaceModalActiveUI(isOpen) {
     this._isSurfaceModalOpen = Boolean(isOpen);
+    document.body.classList.toggle('surface-mode', this._isSurfaceModalOpen);
     this.viewModeBtns.forEach((btn) => {
-      if (btn.dataset.viewMode === 'SURFACE') {
+      const btnMode = btn.dataset.viewMode;
+      if (btnMode === VIEW_MODES.SURFACE) {
         btn.classList.toggle('surface-active', this._isSurfaceModalOpen);
+        btn.classList.toggle('active', this._isSurfaceModalOpen);
+      } else {
+        btn.classList.toggle('active', !this._isSurfaceModalOpen && btnMode === this._currentViewMode);
       }
     });
   }
@@ -588,52 +582,32 @@ export class UIController {
     this.surfaceModeCallback = callback;
   }
 
-  onPointViewAction(callback) {
-    this.pointViewActionCallback = callback;
-  }
-
-  updatePointViewHUD(pvState) {
-    if (!pvState || !pvState.active) return;
-    if (this.pointViewCoordsEl) {
-      const latDir = pvState.latDeg >= 0 ? 'N' : 'S';
-      const lonDir = pvState.lonDeg >= 0 ? 'E' : 'W';
-      const coordStr = `${Math.abs(pvState.latDeg).toFixed(3)}°${latDir}, ${Math.abs(pvState.lonDeg).toFixed(3)}°${lonDir}`;
-      this.pointViewCoordsEl.textContent = pvState.label
-        ? `${pvState.label} (${coordStr})`
-        : coordStr;
-    }
-    if (this.pointViewMetaEl) {
-      const az = Math.round(pvState.azimuthDeg ?? 0);
-      const el = Math.round(pvState.elevationDeg ?? 0);
-      const elStr = el >= 0 ? `+${el}°` : `${el}°`;
-      const altM = Math.max(1, Math.round(pvState.altitudeMeters ?? 78));
-      const altStr = altM >= 1000 ? `${(altM / 1000).toFixed(2)} km` : `${altM} m`;
-      this.pointViewMetaEl.textContent = `AZ ${az}° · EL ${elStr} · ALT ${altStr}`;
-    }
-  }
-
   setViewModeUI(mode) {
     const activeMode =
       mode === VIEW_MODES.CISLUNAR || mode === 'CISLUNAR_VIEW'
         ? VIEW_MODES.CISLUNAR
-        : mode === VIEW_MODES.POINT || mode === 'POINT_VIEW'
-          ? VIEW_MODES.POINT
+        : mode === VIEW_MODES.SURFACE || mode === 'SURFACE_VIEW'
+          ? VIEW_MODES.SURFACE
           : VIEW_MODES.LUNAR;
-    this._currentViewMode = activeMode;
+    const isSurface = activeMode === VIEW_MODES.SURFACE;
+    if (!isSurface) {
+      this._currentViewMode = activeMode;
+    }
+    this._isSurfaceModalOpen = isSurface;
     const isCislunar = activeMode === VIEW_MODES.CISLUNAR;
-    const isPoint = activeMode === VIEW_MODES.POINT;
     document.body.classList.toggle('cislunar-mode', isCislunar);
-    document.body.classList.toggle('point-view-mode', isPoint);
+    document.body.classList.toggle('surface-mode', isSurface);
     if (this.simpleTrajectoryBtn) {
       this.simpleTrajectoryBtn.hidden = !isCislunar;
       this.simpleTrajectoryBtn.setAttribute('aria-hidden', isCislunar ? 'false' : 'true');
     }
     this.viewModeBtns.forEach((btn) => {
       const btnMode = btn.dataset.viewMode;
-      if (btnMode === 'SURFACE') {
-        btn.classList.toggle('surface-active', this._isSurfaceModalOpen);
+      if (btnMode === VIEW_MODES.SURFACE) {
+        btn.classList.toggle('surface-active', isSurface);
+        btn.classList.toggle('active', isSurface);
       } else {
-        btn.classList.toggle('active', btnMode === activeMode);
+        btn.classList.toggle('active', !isSurface && btnMode === activeMode);
       }
     });
   }
@@ -863,24 +837,8 @@ export class UIController {
       .replace(/'/g, '&#39;');
   }
 
-  updateCompass(camera, sunDir, pointViewState = null) {
+  updateCompass(camera, sunDir) {
     if (!camera || !this.compassNeedleEl) return;
-
-    if (pointViewState && pointViewState.active) {
-      const azDeg = pointViewState.azimuthDeg || 0;
-      this.compassNeedleEl.style.transform = `rotate(${(-azDeg).toFixed(1)}deg)`;
-      if (sunDir && this.compassSunDotEl && pointViewState.east && pointViewState.north) {
-        const eSun = sunDir.dot(pointViewState.east);
-        const nSun = sunDir.dot(pointViewState.north);
-        const sunAzDeg = THREE.MathUtils.radToDeg(Math.atan2(eSun, nSun));
-        const relRad = THREE.MathUtils.degToRad(sunAzDeg - azDeg);
-        const r = 17;
-        const px = Math.sin(relRad) * r;
-        const py = -Math.cos(relRad) * r;
-        this.compassSunDotEl.style.transform = `translate(calc(-50% + ${px.toFixed(1)}px), calc(-50% + ${py.toFixed(1)}px))`;
-      }
-      return;
-    }
 
     camera.getWorldDirection(this._camFwd);
     this._camRight.crossVectors(this._camFwd, camera.up).normalize();

@@ -78,12 +78,22 @@ const LEFT_TAB_META = {
 let activeLeftTab = 'missions';
 const railTabBtns = Array.from(document.querySelectorAll('[data-rail-tab]'));
 
+const isEmbeddedInMainUI =
+  new URLSearchParams(location.search).get('embed') === '1' || window.self !== window.top;
+if (isEmbeddedInMainUI) {
+  document.body.classList.add('lh-embedded');
+}
+
 function setLeftCollapsed(collapsed) {
-  document.body.classList.toggle('left-collapsed', Boolean(collapsed));
+  const nextCollapsed = Boolean(collapsed);
+  document.body.classList.toggle('left-collapsed', nextCollapsed);
   const btn = $('left-collapse-btn');
   if (btn) {
-    btn.setAttribute('aria-expanded', String(!collapsed));
-    btn.title = collapsed ? 'Expand Left Panel' : 'Collapse Left Panel';
+    btn.setAttribute('aria-expanded', String(!nextCollapsed));
+    btn.title = nextCollapsed ? 'Expand Left Panel' : 'Collapse Left Panel';
+  }
+  if (isEmbeddedInMainUI && window.parent && window.parent !== window) {
+    window.parent.postMessage({ type: 'lh:left-collapsed', collapsed: nextCollapsed }, '*');
   }
   requestAnimationFrame(drawTracks);
   setTimeout(drawTracks, 220);

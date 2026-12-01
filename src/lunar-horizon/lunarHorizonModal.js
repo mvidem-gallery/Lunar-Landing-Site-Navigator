@@ -36,38 +36,10 @@ export class LunarHorizonModal {
   _buildDOM() {
     this.backdropEl = document.createElement('div');
     this.backdropEl.className = 'lh-modal-backdrop';
-    this.backdropEl.setAttribute('role', 'dialog');
-    this.backdropEl.setAttribute('aria-modal', 'true');
+    this.backdropEl.setAttribute('role', 'region');
     this.backdropEl.setAttribute('aria-label', 'Lunar Horizon Surface Simulator');
 
     this.backdropEl.innerHTML = `
-      <div class="lh-modal-topbar">
-        <div class="lh-modal-title-group">
-          <span class="lh-modal-badge">LUNAR HORIZON // SURFACE LANDING</span>
-          <span class="lh-modal-coords" data-field="coords">—</span>
-          <span class="lh-modal-meta" data-field="meta">—</span>
-        </div>
-        <div class="lh-modal-actions">
-          <a
-            class="lh-modal-btn"
-            data-action="open-tab"
-            href="./"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Open Lunar Horizon in a separate browser tab"
-          >
-            Open in Tab
-          </a>
-          <button
-            type="button"
-            class="lh-modal-btn lh-modal-btn-primary"
-            data-action="close"
-            title="Close surface view and return to 3D Lunar Globe (Esc)"
-          >
-            Back to Globe
-          </button>
-        </div>
-      </div>
       <div class="lh-modal-frame-wrap">
         <div class="lh-modal-loader" aria-live="polite">
           <div class="lh-loader-card">
@@ -95,10 +67,6 @@ export class LunarHorizonModal {
       </div>
     `;
 
-    this.coordsEl = this.backdropEl.querySelector('[data-field="coords"]');
-    this.metaEl = this.backdropEl.querySelector('[data-field="meta"]');
-    this.openTabLink = this.backdropEl.querySelector('[data-action="open-tab"]');
-    this.closeBtn = this.backdropEl.querySelector('[data-action="close"]');
     this.iframeEl = this.backdropEl.querySelector('.lh-modal-iframe');
     this.loaderTargetEl = this.backdropEl.querySelector('[data-field="loader-target"]');
     this.loaderStatusEl = this.backdropEl.querySelector('[data-field="loader-status"]');
@@ -115,7 +83,6 @@ export class LunarHorizonModal {
   }
 
   _bindEvents() {
-    this.closeBtn.addEventListener('click', () => this.close());
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.isOpen) {
         this.close();
@@ -172,6 +139,9 @@ export class LunarHorizonModal {
     if (targetData.pointName) {
       params.set('pointName', String(targetData.pointName));
     }
+    if (options.embed !== false) {
+      params.set('embed', '1');
+    }
 
     const base = import.meta.env?.BASE_URL || '/';
     const normalizedBase = base.endsWith('/') ? base : `${base}/`;
@@ -183,32 +153,13 @@ export class LunarHorizonModal {
     const seq = ++this._openSeq;
     const openedAt = performance.now();
 
-    const url = this.buildUrl(targetData, options);
+    const url = this.buildUrl(targetData, { ...options, embed: true });
     this.currentUrl = url;
     this._lastTargetData = targetData;
 
     const lat = Number(targetData.lat) || 0;
     const lon = Number(targetData.lon) || 0;
     const coordsLabel = formatCoordsLabel(lat, lon);
-    this.coordsEl.textContent = coordsLabel;
-
-    const metaParts = [];
-    if (targetData.missionName) {
-      metaParts.push(String(targetData.missionName));
-    }
-    if (targetData.pointName) {
-      metaParts.push(String(targetData.pointName));
-    }
-    if (typeof targetData.sunElevDeg === 'number') {
-      const sign = targetData.sunElevDeg >= 0 ? '+' : '';
-      metaParts.push(`Sun: ${sign}${targetData.sunElevDeg.toFixed(1)}°`);
-    }
-    if (typeof targetData.hasEarthContact === 'boolean') {
-      metaParts.push(`Earth LOS: ${targetData.hasEarthContact ? 'VISIBLE' : 'OCCLUDED'}`);
-    }
-    const startDate = targetData.date instanceof Date ? targetData.date : new Date();
-    metaParts.push(`Landing UTC: ${formatUtcLocalInput(startDate.getTime()).replace('T', ' ')}`);
-    this.metaEl.textContent = metaParts.join('  ·  ');
 
     if (this.loaderTargetEl) {
       const place = [targetData.pointName, targetData.missionName].filter(Boolean).join(' · ');
@@ -252,15 +203,13 @@ export class LunarHorizonModal {
     this.iframeEl.addEventListener('load', onIframeLoad, { once: true });
     this._fallbackTimer = setTimeout(finishLoading, 10000);
 
-    this.openTabLink.href = url;
     this.backdropEl.classList.add('open', 'is-loading');
     this.iframeEl.src = url;
     this.isOpen = true;
-    this.closeBtn.focus();
     this.onOpenCallback?.(targetData);
   }
 
-  close() {
+  close({ silent = false } = {}) {
     if (!this.isOpen) return;
     const seq = ++this._openSeq;
     this._clearTimers();
@@ -271,6 +220,8 @@ export class LunarHorizonModal {
         this.iframeEl.src = 'about:blank';
       }
     }, 280);
-    this.onCloseCallback?.(this._lastTargetData);
+    if (!silent) {
+      this.onCloseCallback?.(this._lastTargetData);
+    }
   }
 }
