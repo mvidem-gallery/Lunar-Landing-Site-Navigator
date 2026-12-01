@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { EarthBuilder } from '../core/earthBuilder.js';
+import { createCrispStarfield } from '../core/celestialEnvironment.js';
 
 const COLOR_DEFAULT = 0x4db5ff;
 const COLOR_SELECTED = 0xffffff;
@@ -48,6 +49,9 @@ export class EarthSpaceportViewer {
     this._pointerDownPos = null;
 
     this._flyAnim = null;
+    this._flyQuat = new THREE.Quaternion();
+    this._flyQuatIdentity = new THREE.Quaternion();
+    this._flyInterpDir = new THREE.Vector3();
     this._sunDir = new THREE.Vector3(1.4, 0.55, 1.1).normalize();
     this._tempVec = new THREE.Vector3();
     this._tempNormal = new THREE.Vector3();
@@ -94,7 +98,7 @@ export class EarthSpaceportViewer {
 
     this.earthGroup = EarthBuilder.build({
       radius: 1,
-      segments: 64,
+      segments: 160,
       axialTiltDeg: 0,
     });
     this.earthGroup.userData.update(this._sunDir, 0);
@@ -104,7 +108,15 @@ export class EarthSpaceportViewer {
     this._markerGroup.name = 'SpaceportMarkers';
     this.earthGroup.userData.surfaceMesh.add(this._markerGroup);
 
-    this._stars = this._createStarfield();
+    this._stars = createCrispStarfield({
+      count: 1400,
+      minRadius: 22,
+      maxRadius: 48,
+      minSize: 1.4,
+      sizeSpan: 6.0,
+      minBrightness: 0.16,
+      brightnessSpan: 0.72,
+    });
     this.scene.add(this._stars);
 
     this._hudBar = document.createElement('div');
@@ -123,38 +135,15 @@ export class EarthSpaceportViewer {
     this.container.appendChild(this._pinTooltipEl);
 
     // Shared marker geometries
-    this._dotGeom = new THREE.SphereGeometry(0.013, 14, 14);
-    this._ringGeom = new THREE.RingGeometry(0.018, 0.028, 24);
-    this._hitGeom = new THREE.SphereGeometry(0.048, 10, 10);
+    this._dotGeom = new THREE.SphereGeometry(0.0115, 20, 20);
+    this._ringGeom = new THREE.RingGeometry(0.017, 0.025, 40);
+    this._outerRingGeom = new THREE.RingGeometry(0.029, 0.034, 40);
+    this._hitGeom = new THREE.SphereGeometry(0.05, 12, 12);
     this._hitMat = new THREE.MeshBasicMaterial({
       transparent: true,
       opacity: 0,
       depthWrite: false,
     });
-  }
-
-  _createStarfield() {
-    const count = 900;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const r = 18 + Math.random() * 24;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = r * Math.cos(phi);
-    }
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const mat = new THREE.PointsMaterial({
-      color: 0xdbeafe,
-      size: 0.075,
-      sizeAttenuation: true,
-      transparent: true,
-      opacity: 0.55,
-      depthWrite: false,
-    });
-    return new THREE.Points(geom, mat);
   }
 
   _bindEvents() {
@@ -268,20 +257,24 @@ export class EarthSpaceportViewer {
     const localNormal = latLonToEarthLocal(latDeg, lonDeg, 1);
     const surfaceMesh = this.earthGroup.userData.surfaceMesh;
     surfaceMesh.updateWorldMatrix(true, false);
-    const worldNormal = localNormal.clone().applyQuaternion(
-      surfaceMesh.getWorldQuaternion(new THREE.Quaternion())
-    ).normalize();
+    const worldNormal = localNormal
+      .clone()
+      .applyQuaternion(surfaceMesh.getWorldQuaternion(new THREE.Quaternion()))
+      .normalize();
 
+    const startDir = this.camera.position.clone().normalize();
     const currentDist = this.camera.position.length();
-    const targetDist = THREE.MathUtils.clamp(currentDist, 1.85, 2.65);
+    const targetDist = THREE.MathUtils.clamp(currentDist, 1.85, 2.55);
+    const angularDist = startDir.angleTo(worldNormal);
+    const durationMs = THREE.MathUtils.clamp(420 + (angularDist / Math.PI) * 440, 420, 860);
 
     this._flyAnim = {
-      startDir: this.camera.position.clone().normalize(),
+      startDir,
       endDir: worldNormal,
       startDist: currentDist,
       endDist: targetDist,
       startTime: performance.now(),
-      durationMs: 600,
+      durationMs,
     };
   }
 
@@ -289,6 +282,7 @@ export class EarthSpaceportViewer {
     for (const rec of this._markerRecords.values()) {
       rec.dotMat.dispose();
       rec.ringMat.dispose();
+      rec.outerRingMat.dispose();
       this._markerGroup.remove(rec.root);
     }
     this._markerRecords.clear();
@@ -307,7 +301,7 @@ export class EarthSpaceportViewer {
 
       const normal = latLonToEarthLocal(lat, lon, 1);
       const root = new THREE.Group();
-      root.position.copy(normal).multiplyScalar(1.007);
+      root.position.copy(normal).multiplyScalar(1.0035);
       root.quaternion.setFromUnitVectors(zAxis, normal);
 
       const dotMat = new THREE.MeshBasicMaterial({ color: COLOR_DEFAULT });
@@ -318,12 +312,23 @@ export class EarthSpaceportViewer {
         color: COLOR_DEFAULT,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.85,
         depthWrite: false,
       });
       const ringMesh = new THREE.Mesh(this._ringGeom, ringMat);
-      ringMesh.position.z = 0.002;
+      ringMesh.position.z = 0.0025;
       root.add(ringMesh);
+
+      const outerRingMat = new THREE.MeshBasicMaterial({
+        color: COLOR_DEFAULT,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const outerRingMesh = new THREE.Mesh(this._outerRingGeom, outerRingMat);
+      outerRingMesh.position.z = 0.002;
+      root.add(outerRingMesh);
 
       const hitMesh = new THREE.Mesh(this._hitGeom, this._hitMat);
       hitMesh.userData = { spaceportId: sp.id };
@@ -338,6 +343,8 @@ export class EarthSpaceportViewer {
         dotMat,
         ringMesh,
         ringMat,
+        outerRingMesh,
+        outerRingMat,
       });
     }
 
@@ -352,25 +359,32 @@ export class EarthSpaceportViewer {
 
       let color = COLOR_DEFAULT;
       let scale = 1.0;
-      let ringOpacity = 0.65;
+      let ringOpacity = 0.7;
+      let outerRingOpacity = 0.0;
 
       if (isSelected) {
         color = COLOR_SELECTED;
-        scale = 1.45;
+        scale = 1.42;
         ringOpacity = 1.0;
+        outerRingOpacity = 0.55;
       } else if (isActiveMission) {
         color = COLOR_ACTIVE_MISSION;
         scale = 1.28;
         ringOpacity = 0.95;
+        outerRingOpacity = 0.35;
       } else if (isHovered) {
         color = COLOR_HOVER;
-        scale = 1.22;
-        ringOpacity = 0.9;
+        scale = 1.24;
+        ringOpacity = 0.92;
+        outerRingOpacity = 0.28;
       }
 
       rec.dotMat.color.setHex(color);
       rec.ringMat.color.setHex(color);
       rec.ringMat.opacity = ringOpacity;
+      rec.outerRingMat.color.setHex(color);
+      rec.outerRingMat.opacity = outerRingOpacity;
+      rec.outerRingMesh.scale.setScalar(1.0);
       rec.root.scale.setScalar(scale);
     }
   }
@@ -456,17 +470,16 @@ export class EarthSpaceportViewer {
 
     if (this._flyAnim) {
       const t = Math.min(1, (now - this._flyAnim.startTime) / this._flyAnim.durationMs);
-      const ease = 1 - Math.pow(1 - t, 3);
-      const q = new THREE.Quaternion().setFromUnitVectors(
-        this._flyAnim.startDir,
-        this._flyAnim.endDir
-      );
-      const interpDir = this._flyAnim.startDir
-        .clone()
-        .applyQuaternion(new THREE.Quaternion().slerp(q, ease))
+      const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      this._flyQuat.setFromUnitVectors(this._flyAnim.startDir, this._flyAnim.endDir);
+      this._flyQuatIdentity.identity().slerp(this._flyQuat, ease);
+      this._flyInterpDir
+        .copy(this._flyAnim.startDir)
+        .applyQuaternion(this._flyQuatIdentity)
         .normalize();
       const dist = THREE.MathUtils.lerp(this._flyAnim.startDist, this._flyAnim.endDist, ease);
-      this.camera.position.copy(interpDir.multiplyScalar(dist));
+      this.camera.position.copy(this._flyInterpDir.multiplyScalar(dist));
+      this.controls?.target.set(0, 0, 0);
       if (t >= 1) {
         this._flyAnim = null;
       }
@@ -478,8 +491,9 @@ export class EarthSpaceportViewer {
     if (this._selectedId) {
       const rec = this._markerRecords.get(this._selectedId);
       if (rec) {
-        const pulse = 1.4 + Math.sin(elapsedSec * 4.0) * 0.14;
-        rec.root.scale.setScalar(pulse);
+        const pulse = (elapsedSec * 0.75) % 1;
+        rec.outerRingMesh.scale.setScalar(0.95 + pulse * 0.65);
+        rec.outerRingMat.opacity = (1 - pulse) * 0.65;
       }
     }
 
@@ -506,6 +520,7 @@ export class EarthSpaceportViewer {
     this._clearMarkers();
     this._dotGeom?.dispose();
     this._ringGeom?.dispose();
+    this._outerRingGeom?.dispose();
     this._hitGeom?.dispose();
     this._hitMat?.dispose();
 
