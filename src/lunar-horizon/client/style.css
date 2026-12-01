@@ -351,6 +351,30 @@ body.left-collapsed .webgl-notice {
   background: var(--sx-blue);
 }
 
+.lh-embedded-only {
+  display: none;
+}
+
+body.lh-embedded .rail-btn.lh-embedded-only {
+  display: inline-flex;
+}
+
+body.lh-embedded .rail-divider.lh-embedded-only {
+  display: block;
+}
+
+.rail-divider {
+  width: 20px;
+  height: 1px;
+  background: var(--hud-border);
+  margin: 3px 0;
+}
+
+.rail-btn--ai:hover {
+  border-color: rgba(0, 149, 255, 0.45);
+  color: var(--sx-blue-text);
+}
+
 body.left-collapsed .left-drawer {
   display: none;
 }
