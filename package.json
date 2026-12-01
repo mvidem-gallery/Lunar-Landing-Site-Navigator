@@ -13,7 +13,8 @@
     "gdrive:sync": "node scripts/gdrive_sync.mjs",
     "download:starmap": "node scripts/download_starmap.mjs",
     "download:earth": "node scripts/download_earth_textures.mjs",
-    "download:dem": "node scripts/download_lunar_dem.mjs"
+    "download:dem": "node scripts/download_lunar_dem.mjs",
+    "test:lunar-horizon": "npm --prefix services/lunar-horizon test"
   },
   "dependencies": {
     "three": "^0.170.0"

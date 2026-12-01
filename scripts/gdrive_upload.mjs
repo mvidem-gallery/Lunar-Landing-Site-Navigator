@@ -166,17 +166,17 @@ function discoverIndividualAssets() {
     ...listFilesIfExists('public/earth', (n) => !n.startsWith('.')).map((x) => ({ ...x, category: 'earth' })),
     ...listFilesIfExists('public/stars', (n) => !n.startsWith('.')).map((x) => ({ ...x, category: 'stars' })),
     ...listFilesIfExists('public/trajectories', (n) => n.endsWith('.json')).map((x) => ({ ...x, category: 'trajectories' })),
-    ...listFilesIfExists('lunar-horizon-latest/lunar-horizon/data', (n) => n.endsWith('.bin')).map((x) => ({ ...x, category: 'lunar-horizon' })),
-    ...listFilesIfExists('lunar-horizon-latest/lunar-horizon/assets', (n) =>
+    ...listFilesIfExists('services/lunar-horizon/data', (n) => n.endsWith('.bin')).map((x) => ({ ...x, category: 'lunar-horizon' })),
+    ...listFilesIfExists('services/lunar-horizon/assets', (n) =>
       ['three.js', 'earth-blue-marble.webp', 'stars-hyg.bin'].includes(n)
     ).map((x) => ({ ...x, category: 'lunar-horizon' })),
-    ...listFilesIfExists('report/lunar-report-dss/src/data', (n) => n.endsWith('.bin')).map((x) => ({ ...x, category: 'report' })),
+    ...listFilesIfExists('services/report/lunar-report-dss/src/data', (n) => n.endsWith('.bin')).map((x) => ({ ...x, category: 'report' })),
     ...listFilesIfExists(
-      'trajectory/Lunar-Window-Navigator/launch-window-prediction/data/terrain',
+      'services/trajectory/Lunar-Window-Navigator/launch-window-prediction/data/terrain',
       (n) => n.toLowerCase().endsWith('.img')
     ).map((x) => ({ ...x, category: 'terrain' })),
     ...listFilesIfExists(
-      'trajectory/Lunar-Window-Navigator/launch-window-prediction/data/kernels',
+      'services/trajectory/Lunar-Window-Navigator/launch-window-prediction/data/kernels',
       (n) => ['.bsp', '.bpc', '.pca', '.epa'].includes(path.extname(n).toLowerCase())
     ).map((x) => ({ ...x, category: 'kernels' })),
   ];
