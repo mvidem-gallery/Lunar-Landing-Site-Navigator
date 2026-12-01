@@ -413,18 +413,6 @@
             </svg>
             <span>SURFACE</span>
           </button>
-          <button
-            type="button"
-            class="view-mode-btn"
-            data-view-mode="POINT"
-            title="First-Person 3D Camera on Selected Lunar Point (POINT_VIEW)"
-          >
-            <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5">
-              <circle cx="8" cy="8" r="2.2" />
-              <path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2" />
-            </svg>
-            <span>POINT</span>
-          </button>
         </div>
 
         <div class="global-search-box">
@@ -450,22 +438,6 @@
         </div>
       </div>
     </header>
-
-    <!-- First-Person Point View HUD Bar -->
-    <div id="point-view-hud" class="point-view-hud" role="region" aria-label="Point View Camera Controls">
-      <div class="point-view-info">
-        <span class="point-view-badge">POINT VIEW</span>
-        <span id="point-view-coords" class="point-view-coords">—</span>
-        <span id="point-view-meta" class="point-view-meta">AZ 0° · EL +6° · 78 m</span>
-      </div>
-      <div class="point-view-actions">
-        <button type="button" class="pv-btn" data-pv-action="north" title="Look North">NORTH</button>
-        <button type="button" class="pv-btn" data-pv-action="earth" title="Look Toward Earth">EARTH</button>
-        <button type="button" class="pv-btn" data-pv-action="sun" title="Look Toward Sun">SUN</button>
-        <button type="button" class="pv-btn pv-btn--accent" data-pv-action="pick" title="Pick Another Point on Moon">PICK POINT</button>
-        <button type="button" class="pv-btn pv-btn--exit" data-pv-action="exit" title="Return to Orbital Lunar View">EXIT</button>
-      </div>
-    </div>
 
     <!-- Top-right compass & quick action toolbar -->
     <div id="right-toolbar" class="right-toolbar">

@@ -1529,6 +1529,14 @@ body.left-collapsed .top-floating-bar {
   max-width: calc(100vw - var(--left-rail-width) - 96px);
 }
 
+body.lh-embedded .top-floating-bar {
+  top: 120px;
+}
+
+body.lh-embedded .top-floating-bar .brand-row {
+  display: none;
+}
+
 .brand-row {
   display: inline-flex;
   align-items: center;
