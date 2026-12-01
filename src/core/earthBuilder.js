@@ -153,14 +153,19 @@ const EARTH_SURFACE_FRAGMENT_SHADER = /* glsl */ `
     vec3 Nsurf = N;
     if (uUseNormalMap) {
       vec3 mapN = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
-      mapN.xy *= mix(0.85, 0.08, waterMask);
+      mapN.xy *= mix(1.42, 0.035, waterMask);
       Nsurf = perturbNormalFromMap(N, vWorldPos, vUv, normalize(mapN));
     }
 
     // 3. Сонячне освітлення, сутінки термінатора та тіні від хмар
     float ndotlGeom = dot(N, L);
     float ndotlRelief = dot(Nsurf, L);
-    float diffuse = max(mix(ndotlRelief, ndotlGeom, 0.25), 0.0);
+    float diffuse = max(mix(ndotlRelief, ndotlGeom, 0.16), 0.0);
+    float reliefContrast = mix(
+      1.0,
+      clamp(0.86 + 0.14 * max(ndotlRelief, 0.0) / max(ndotlGeom, 0.06), 0.76, 1.08),
+      float(uUseNormalMap) * (1.0 - waterMask) * smoothstep(0.02, 0.28, ndotlGeom)
+    );
     float twilight = smoothstep(-0.14, 0.16, ndotlGeom);
 
     float terminatorBand = exp(-pow((ndotlGeom - 0.01) * 10.5, 2.0));
@@ -178,27 +183,35 @@ const EARTH_SURFACE_FRAGMENT_SHADER = /* glsl */ `
     vec3 H = normalize(L + V);
     float ndoth = max(dot(N, H), 0.0);
     float ndotv = clamp(dot(N, V), 0.0, 1.0);
-    float fresnelOcean = 0.04 + 0.96 * pow(1.0 - ndotv, 4.0);
-    float specBroad = pow(ndoth, 28.0) * 0.22;
-    float specCore = pow(ndoth, 110.0) * 0.72;
-    float oceanSpec = (specBroad + specCore) * waterMask * (0.35 + 0.65 * fresnelOcean) * smoothstep(0.0, 0.22, ndotlGeom);
+    float fresnelOcean = 0.025 + 0.975 * pow(1.0 - ndotv, 5.0);
+    float specBroad = pow(ndoth, 14.0) * 0.08 * fresnelOcean;
+    float specMid = pow(ndoth, 48.0) * 0.34;
+    float specCore = pow(ndoth, 220.0) * 1.15;
+    float oceanSpec =
+      (specBroad + specMid + specCore) *
+      waterMask *
+      (0.28 + 0.72 * fresnelOcean) *
+      smoothstep(-0.02, 0.24, ndotlGeom);
 
     vec3 ambientEarth = surfaceAlbedo * vec3(0.009, 0.013, 0.022);
     vec3 litSurface =
       ambientEarth +
-      surfaceAlbedo * cloudShadowFactor * diffuse * 1.28 * sunlightTint +
+      surfaceAlbedo * cloudShadowFactor * diffuse * reliefContrast * 1.28 * sunlightTint +
       vec3(1.0, 0.96, 0.88) * oceanSpec * cloudShadowFactor * sunlightTint;
 
     // 4. Реальні нічні вогні міст (NASA Black Marble)
     if (uUseNightMap) {
       float nightWeight = 1.0 - smoothstep(-0.14, 0.05, ndotlGeom);
-      vec3 cityLights = texture2D(uNightMap, vUv).rgb;
+      vec3 cityRaw = texture2D(uNightMap, vUv).rgb;
+      float cityLum = dot(cityRaw, vec3(0.299, 0.587, 0.114));
+      vec3 cityGold = mix(vec3(1.0, 0.68, 0.28), vec3(1.0, 0.90, 0.72), smoothstep(0.15, 0.85, cityLum));
+      vec3 cityLights = cityRaw * cityGold * (1.25 + 0.55 * smoothstep(0.08, 0.75, cityLum));
       float cloudDim = 1.0;
       if (uUseCloudsMap) {
         vec2 cloudUv = vec2(vUv.x + uCloudDrift, vUv.y);
         cloudDim = 1.0 - texture2D(uCloudsMap, cloudUv).a * 0.68;
       }
-      litSurface += cityLights * nightWeight * cloudDim * 1.35;
+      litSurface += cityLights * nightWeight * cloudDim;
     } else if (!uUseDayMap) {
       float nightWeight = 1.0 - smoothstep(-0.14, 0.05, ndotlGeom);
       float citySeed = fbm(P * 24.0, 3);
@@ -227,11 +240,13 @@ const EARTH_CLOUDS_VERTEX_SHADER = /* glsl */ `
   #include <logdepthbuf_pars_vertex>
 
   varying vec3 vNormalWorld;
+  varying vec3 vLocalPos;
   varying vec3 vWorldPos;
   varying vec2 vUv;
 
   void main() {
     vUv = uv;
+    vLocalPos = normalize(position);
     vNormalWorld = normalize(mat3(modelMatrix) * normalize(position));
     vec4 worldPos = modelMatrix * vec4(position, 1.0);
     vWorldPos = worldPos.xyz;
@@ -250,8 +265,34 @@ const EARTH_CLOUDS_FRAGMENT_SHADER = /* glsl */ `
   uniform float uCloudDrift;
 
   varying vec3 vNormalWorld;
+  varying vec3 vLocalPos;
   varying vec3 vWorldPos;
   varying vec2 vUv;
+
+  float hash31(vec3 p) {
+    p = fract(p * vec3(443.897, 441.423, 437.195));
+    p += dot(p, p.yzx + 19.19);
+    return fract((p.x + p.y) * p.z);
+  }
+
+  float noise3D(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(
+        mix(hash31(i + vec3(0.0, 0.0, 0.0)), hash31(i + vec3(1.0, 0.0, 0.0)), f.x),
+        mix(hash31(i + vec3(0.0, 1.0, 0.0)), hash31(i + vec3(1.0, 1.0, 0.0)), f.x),
+        f.y
+      ),
+      mix(
+        mix(hash31(i + vec3(0.0, 0.0, 1.0)), hash31(i + vec3(1.0, 0.0, 1.0)), f.x),
+        mix(hash31(i + vec3(0.0, 1.0, 1.0)), hash31(i + vec3(1.0, 1.0, 1.0)), f.x),
+        f.y
+      ),
+      f.z
+    );
+  }
 
   void main() {
     #include <logdepthbuf_fragment>
@@ -262,22 +303,28 @@ const EARTH_CLOUDS_FRAGMENT_SHADER = /* glsl */ `
     float cloudDensity = texture2D(uCloudsMap, cloudUv).a;
     if (cloudDensity < 0.015) discard;
 
+    vec3 P = normalize(vLocalPos);
+    float micro = noise3D(P * 38.0 + vec3(uCloudDrift * 14.0, 0.0, 0.0));
+    float detailedDensity = clamp(cloudDensity * (0.84 + 0.34 * micro), 0.0, 1.0);
+
     vec3 N = normalize(vNormalWorld);
     vec3 L = normalize(uSunDirection);
     vec3 V = normalize(cameraPosition - vWorldPos);
 
     float ndotl = dot(N, L);
     float diffuse = smoothstep(-0.08, 0.85, ndotl);
-    float terminatorBand = exp(-pow((ndotl - 0.01) * 10.0, 2.0));
-    vec3 cloudTint = mix(vec3(0.95, 0.97, 1.0), vec3(1.0, 0.56, 0.30), terminatorBand * 0.52);
+    float terminatorBand = exp(-pow((ndotl - 0.01) * 9.5, 2.0));
+    vec3 cloudTint = mix(vec3(0.95, 0.97, 1.0), vec3(1.0, 0.54, 0.28), terminatorBand * 0.56);
 
     float ndotv = clamp(dot(N, V), 0.0, 1.0);
-    float limbBlue = pow(1.0 - ndotv, 3.0) * smoothstep(-0.15, 0.35, ndotl);
+    float limbBlue = pow(1.0 - ndotv, 3.2) * smoothstep(-0.15, 0.35, ndotl);
+    float forwardScatter = pow(max(dot(-V, L), 0.0), 5.0) * smoothstep(-0.12, 0.35, ndotl);
+    vec3 silverLining = vec3(1.0, 0.92, 0.80) * forwardScatter * (1.0 - detailedDensity * 0.55) * 0.42;
 
-    vec3 dayCloud = vec3(0.96, 0.98, 1.0) * (0.018 + diffuse * 1.12) * cloudTint;
-    dayCloud += vec3(0.22, 0.52, 0.95) * limbBlue * 0.25;
+    vec3 dayCloud = vec3(0.96, 0.98, 1.0) * (0.018 + diffuse * 1.14) * cloudTint;
+    dayCloud += vec3(0.24, 0.54, 0.96) * limbBlue * 0.28 + silverLining;
 
-    float alpha = clamp(cloudDensity * 0.92 * (0.14 + 0.86 * smoothstep(-0.28, 0.15, ndotl)), 0.0, 0.95);
+    float alpha = clamp(detailedDensity * 0.92 * (0.14 + 0.86 * smoothstep(-0.28, 0.15, ndotl)), 0.0, 0.95);
     gl_FragColor = vec4(dayCloud, alpha);
     #include <colorspace_fragment>
   }
@@ -316,27 +363,59 @@ const EARTH_ATMO_HALO_FRAGMENT_SHADER = /* glsl */ `
     vec3 L = normalize(uSunDirection);
 
     float rim = clamp(1.0 + dot(N, V), 0.0, 1.0);
-    float glow = pow(rim, 4.4) * (1.0 - smoothstep(0.72, 1.0, rim));
+    float innerLimb = pow(rim, 6.0);
+    float outerScatter = pow(rim, 2.8) * 0.45;
+    float radialFade = 1.0 - smoothstep(0.62, 0.98, rim);
+    float glow = (innerLimb + outerScatter) * radialFade;
 
     float sunDot = dot(-N, L);
-    float sunSide = smoothstep(-0.32, 0.35, sunDot);
-    vec3 haloColor = mix(vec3(0.95, 0.42, 0.18), vec3(0.26, 0.62, 1.0), smoothstep(-0.08, 0.28, sunDot));
+    float sunSide = smoothstep(-0.34, 0.36, sunDot);
+    float sunsetBand = exp(-pow((sunDot - 0.02) * 7.5, 2.0));
+    vec3 rayleighBlue = vec3(0.22, 0.56, 1.0);
+    vec3 sunsetArc = vec3(0.98, 0.38, 0.14);
+    vec3 haloColor = mix(rayleighBlue, sunsetArc, sunsetBand * 0.78);
+    haloColor = mix(sunsetArc * 0.82, haloColor, smoothstep(-0.14, 0.24, sunDot));
 
-    float alpha = glow * (0.06 + 0.78 * sunSide);
+    float alpha = glow * (0.035 + 0.86 * sunSide);
     gl_FragColor = vec4(haloColor, alpha);
     #include <colorspace_fragment>
   }
 `;
 
+const EARTH_TEXTURE_CACHE = new Map();
+const CACHED_TEXTURES = new WeakSet();
+
 function loadTextureWithFallback(loader, localUrl, remoteUrl, { srgb = false } = {}, onLoad) {
+  const cacheKey = `${localUrl}|${remoteUrl || ''}|${srgb ? 'srgb' : 'linear'}`;
+  const existing = EARTH_TEXTURE_CACHE.get(cacheKey);
+  if (existing) {
+    if (existing.texture) {
+      onLoad(existing.texture);
+    } else {
+      existing.callbacks.add(onLoad);
+    }
+    return;
+  }
+
+  const entry = {
+    texture: null,
+    callbacks: new Set([onLoad]),
+  };
+  EARTH_TEXTURE_CACHE.set(cacheKey, entry);
+
   const configure = (texture) => {
     texture.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.ClampToEdgeWrapping;
     texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.magFilter = THREE.LinearFilter;
-    texture.anisotropy = 8;
-    onLoad(texture);
+    texture.anisotropy = 16;
+    entry.texture = texture;
+    CACHED_TEXTURES.add(texture);
+    for (const cb of entry.callbacks) {
+      cb(texture);
+    }
+    entry.callbacks.clear();
   };
 
   loader.load(localUrl, configure, undefined, () => {
@@ -415,7 +494,7 @@ export class EarthBuilder {
       uSunDirection: earthUniforms.uSunDirection,
     };
 
-    const atmoGeometry = new THREE.SphereGeometry(radius * atmoScale, 64, 48);
+    const atmoGeometry = new THREE.SphereGeometry(radius * atmoScale, 128, 96);
     const atmosphereMaterial = new THREE.ShaderMaterial({
       uniforms: atmoUniforms,
       vertexShader: EARTH_ATMO_HALO_VERTEX_SHADER,
@@ -533,7 +612,12 @@ export class EarthBuilder {
         const texKeys = ['uDayMap', 'uNightMap', 'uNormalMap', 'uSpecularMap', 'uCloudsMap'];
         for (const key of texKeys) {
           const tex = earthUniforms[key]?.value;
-          if (tex && tex !== initialTexture && typeof tex.dispose === 'function') {
+          if (
+            tex &&
+            tex !== initialTexture &&
+            !CACHED_TEXTURES.has(tex) &&
+            typeof tex.dispose === 'function'
+          ) {
             tex.dispose();
           }
           earthUniforms[key].value = null;

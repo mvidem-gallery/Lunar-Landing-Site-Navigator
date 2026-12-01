@@ -54,3 +54,8 @@ changes:
     branch: frontend/surface-mission-controls-placement
     status: active
     summary: Add collapsible header arrow to Surface right toolbar, auto-select Surface subtab on entering Surface mode, and add Surface Sim Parameters quick button in MissionPanel (non-breaking, non-structural UI update for T-017)
+  - id: CHG-FE-012
+    class: medium
+    branch: frontend/upgrade-earth-model-quality
+    status: active
+    summary: Upgrade Earth 3D tessellation, texture caching/anisotropy, surface/cloud/atmosphere shaders, and EarthSpaceportViewer starfield/pins/fly-to smoothness (non-breaking, non-structural visual quality upgrade for T-018)

@@ -57,6 +57,104 @@ const STARFIELD_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
+function bvToRgb(bvRaw) {
+  const bv = THREE.MathUtils.clamp(Number.isFinite(bvRaw) ? bvRaw : 0.65, -0.4, 2.0);
+  // Формула Баллестероса: перетворення індексу кольору B-V у температуру зірки (К)
+  const temp = 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
+
+  let r;
+  let g;
+  let b;
+  const t = temp / 100;
+
+  if (t <= 66) {
+    r = 255;
+    g = 99.4708025861 * Math.log(Math.max(1, t)) - 161.1195681661;
+    b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+  } else {
+    r = 329.698727446 * Math.pow(t - 60, -0.1332047592);
+    g = 288.1221695283 * Math.pow(t - 60, -0.0755148492);
+    b = 255;
+  }
+
+  // Пом'якшуємо насиченість, щоб зорі виглядали природно для людського ока
+  const rawR = THREE.MathUtils.clamp(r / 255, 0, 1);
+  const rawG = THREE.MathUtils.clamp(g / 255, 0, 1);
+  const rawB = THREE.MathUtils.clamp(b / 255, 0, 1);
+  return [
+    THREE.MathUtils.lerp(1.0, rawR, 0.55),
+    THREE.MathUtils.lerp(1.0, rawG, 0.55),
+    THREE.MathUtils.lerp(1.0, rawB, 0.55),
+  ];
+}
+
+export function createProceduralStarGeometry({
+  count = CELESTIAL_CONFIG.STAR_COUNT,
+  minRadius = CELESTIAL_CONFIG.STARFIELD_RADIUS,
+  maxRadius = CELESTIAL_CONFIG.STARFIELD_RADIUS,
+  minSize = 1.6,
+  sizeSpan = 8.0,
+  minBrightness = 0.22,
+  brightnessSpan = 1.05,
+} = {}) {
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  const brightnesses = new Float32Array(count);
+
+  for (let i = 0; i < count; i++) {
+    const u = Math.random();
+    const v = Math.random();
+    const theta = 2 * Math.PI * u;
+    const phi = Math.acos(2 * v - 1);
+    const r =
+      minRadius === maxRadius ? minRadius : minRadius + Math.random() * (maxRadius - minRadius);
+
+    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = r * Math.cos(phi);
+    positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+    const bv = -0.25 + Math.random() * 1.75;
+    const [cr, cg, cb] = bvToRgb(bv);
+    colors[i * 3] = cr;
+    colors[i * 3 + 1] = cg;
+    colors[i * 3 + 2] = cb;
+
+    const weight = Math.pow(Math.random(), 3.2);
+    sizes[i] = minSize + weight * sizeSpan;
+    brightnesses[i] = minBrightness + weight * brightnessSpan;
+  }
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geom.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+  geom.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+  geom.setAttribute('aBrightness', new THREE.BufferAttribute(brightnesses, 1));
+  return geom;
+}
+
+export function createCrispStarfieldMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+    },
+    vertexShader: STARFIELD_VERTEX_SHADER,
+    fragmentShader: STARFIELD_FRAGMENT_SHADER,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+}
+
+export function createCrispStarfield(options = {}) {
+  const geom = createProceduralStarGeometry(options);
+  const mat = createCrispStarfieldMaterial();
+  const points = new THREE.Points(geom, mat);
+  points.name = 'Starfield';
+  points.renderOrder = -1;
+  return points;
+}
+
 const MILKYWAY_VERTEX_SHADER = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
@@ -303,34 +401,7 @@ export class CelestialEnvironment {
   }
 
   _bvToRgb(bvRaw) {
-    const bv = THREE.MathUtils.clamp(Number.isFinite(bvRaw) ? bvRaw : 0.65, -0.4, 2.0);
-    // Формула Баллестероса: перетворення індексу кольору B-V у температуру зірки (К)
-    const temp = 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
-
-    let r;
-    let g;
-    let b;
-    const t = temp / 100;
-
-    if (t <= 66) {
-      r = 255;
-      g = 99.4708025861 * Math.log(Math.max(1, t)) - 161.1195681661;
-      b = t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
-    } else {
-      r = 329.698727446 * Math.pow(t - 60, -0.1332047592);
-      g = 288.1221695283 * Math.pow(t - 60, -0.0755148492);
-      b = 255;
-    }
-
-    // Пом'якшуємо насиченість, щоб зорі виглядали природно для людського ока
-    const rawR = THREE.MathUtils.clamp(r / 255, 0, 1);
-    const rawG = THREE.MathUtils.clamp(g / 255, 0, 1);
-    const rawB = THREE.MathUtils.clamp(b / 255, 0, 1);
-    return [
-      THREE.MathUtils.lerp(1.0, rawR, 0.55),
-      THREE.MathUtils.lerp(1.0, rawG, 0.55),
-      THREE.MathUtils.lerp(1.0, rawB, 0.55),
-    ];
+    return bvToRgb(bvRaw);
   }
 
   _buildStarGeometryFromCatalog(features) {
@@ -388,40 +459,7 @@ export class CelestialEnvironment {
   }
 
   _buildProceduralFallbackStars() {
-    const starCount = CELESTIAL_CONFIG.STAR_COUNT;
-    const positions = new Float32Array(starCount * 3);
-    const colors = new Float32Array(starCount * 3);
-    const sizes = new Float32Array(starCount);
-    const brightnesses = new Float32Array(starCount);
-    const radius = CELESTIAL_CONFIG.STARFIELD_RADIUS;
-
-    for (let i = 0; i < starCount; i++) {
-      const u = Math.random();
-      const v = Math.random();
-      const theta = 2 * Math.PI * u;
-      const phi = Math.acos(2 * v - 1);
-
-      positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = radius * Math.cos(phi);
-      positions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
-
-      const bv = -0.25 + Math.random() * 1.75;
-      const [r, g, b] = this._bvToRgb(bv);
-      colors[i * 3] = r;
-      colors[i * 3 + 1] = g;
-      colors[i * 3 + 2] = b;
-
-      const weight = Math.pow(Math.random(), 3.2);
-      sizes[i] = 1.6 + weight * 8.0;
-      brightnesses[i] = 0.22 + weight * 1.05;
-    }
-
-    const geom = new THREE.BufferGeometry();
-    geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geom.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
-    geom.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
-    geom.setAttribute('aBrightness', new THREE.BufferAttribute(brightnesses, 1));
-    return geom;
+    return createProceduralStarGeometry();
   }
 
   _loadMilkyWayBackdrop() {
@@ -489,16 +527,7 @@ export class CelestialEnvironment {
   async _createStarfield() {
     this._loadMilkyWayBackdrop();
 
-    const starMaterial = new THREE.ShaderMaterial({
-      uniforms: {
-        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
-      },
-      vertexShader: STARFIELD_VERTEX_SHADER,
-      fragmentShader: STARFIELD_FRAGMENT_SHADER,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
+    const starMaterial = createCrispStarfieldMaterial();
 
     let geometry = null;
     try {

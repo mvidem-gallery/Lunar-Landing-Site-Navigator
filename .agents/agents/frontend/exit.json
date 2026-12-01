@@ -1,5 +1,5 @@
 {
   "status": "DONE",
-  "summary": "Completed T-017: added collapsible header arrow button to .surface-viewport-toolbar in SurfaceViewport/style.css, auto-selected missionPanel.setDetailTab('surface') on entering VIEW_MODES.SURFACE in main.js, added SURFACE SIM PARAMETERS quick button in MissionPanel SURFACE subtab, and verified npm run build succeeds.",
-  "task_id": "T-017"
+  "summary": "Upgraded Earth 3D model quality across Trajectory (Cislunar) and Cosmoport (Spaceports) modes: increased sphere/atmosphere tessellation, added 16x anisotropy and shared Earth texture caching, sharpened continental normal-map relief and Fresnel ocean sun-glint, enhanced warm-gold city lights, cloud micro-detail/silver-lining, and Rayleigh/sunset halo shader, and shared crisp spectral starfield + polished pins/fly-to in EarthSpaceportViewer. npm run build passed.",
+  "task_id": "T-018"
 }
