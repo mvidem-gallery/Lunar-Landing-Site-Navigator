@@ -10,10 +10,10 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- None
+- `T-014` (`frontend`, **ready**): Add Spaceports (Cosmoports) tab with Trajectory API integration and interactive 3D Earth globe
 
 ## Ready to Launch in Parallel
-- None
+- `frontend` -> `T-014`: Add Spaceports (Cosmoports) tab with Trajectory API integration and interactive 3D Earth globe
 
 ## Review SLA Queue (Backend)
 - None
