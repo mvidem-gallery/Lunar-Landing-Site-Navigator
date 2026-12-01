@@ -523,6 +523,22 @@ export class EarthBuilder {
           surfaceMesh.rotation.y = (utcHours / 24) * Math.PI * 2;
         }
       },
+      dispose() {
+        earthGeometry.dispose();
+        earthMaterial.dispose();
+        cloudGeometry.dispose();
+        cloudMaterial.dispose();
+        atmoGeometry.dispose();
+        atmosphereMaterial.dispose();
+        const texKeys = ['uDayMap', 'uNightMap', 'uNormalMap', 'uSpecularMap', 'uCloudsMap'];
+        for (const key of texKeys) {
+          const tex = earthUniforms[key]?.value;
+          if (tex && tex !== initialTexture && typeof tex.dispose === 'function') {
+            tex.dispose();
+          }
+          earthUniforms[key].value = null;
+        }
+      },
     };
 
     return earthGroup;
