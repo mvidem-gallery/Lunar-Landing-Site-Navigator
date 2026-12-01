@@ -1256,6 +1256,26 @@ body.surface-mode #canvas-container {
   align-items: flex-end;
   gap: 6px;
   pointer-events: none;
+  transition: right 0.2s ease;
+}
+
+body.right-drawer-open .surface-viewport-toolbar {
+  right: 334px;
+}
+
+.surface-toolbar-collapse-btn {
+  pointer-events: auto;
+}
+
+.surface-toolbar-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.surface-toolbar-body.collapsed {
+  display: none;
 }
 
 .surface-compass-pill,
