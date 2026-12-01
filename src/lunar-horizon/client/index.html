@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preload" href="./global-dem.bin" as="fetch" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=flightdeck-v5">
+  <link rel="stylesheet" href="./style.css?v=flightdeck-v6">
 </head>
 <body class="lunar-app">
   <!-- Fullscreen 3D Surface Viewport -->
@@ -18,7 +18,7 @@
     <div id="sunLabel" class="object-label sun-label">SUN</div>
   </main>
 
-  <!-- Left workspace: icon rail + expandable drawer (Missions | Simulation | Metadata) -->
+  <!-- Left workspace: icon rail + expandable drawer (Missions | Metadata | Simulation) -->
   <aside id="left-dock" class="left-dock">
     <nav id="left-rail" class="left-rail" aria-label="Surface Tool Navigation">
       <div class="rail-group">
@@ -34,35 +34,6 @@
             <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M3.6 9h16.8M3.6 15h16.8" />
           </svg>
         </button>
-        <button
-          type="button"
-          class="rail-btn"
-          data-rail-tab="params"
-          title="Mission Parameters &amp; Date Window"
-          aria-label="Simulation Parameters"
-        >
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-            <circle cx="9" cy="7" r="2" fill="currentColor" />
-            <circle cx="15" cy="12" r="2" fill="currentColor" />
-            <circle cx="11" cy="17" r="2" fill="currentColor" />
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="rail-btn"
-          data-rail-tab="metadata"
-          title="Metadata, Telemetry &amp; DEM Info"
-          aria-label="Metadata and Telemetry"
-        >
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 16v-4M12 8h.01" />
-          </svg>
-        </button>
-
-        <span class="rail-divider lh-embedded-only" aria-hidden="true"></span>
-
         <button
           type="button"
           class="rail-btn lh-embedded-only"
@@ -86,6 +57,18 @@
             <path d="M12 3L3 8l9 5 9-5-9-5z" />
             <path d="M3 13l9 5 9-5" />
             <path d="M3 18l9 5 9-5" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="rail-btn"
+          data-rail-tab="metadata"
+          title="Metadata, Telemetry &amp; DEM Info"
+          aria-label="Metadata and Telemetry"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 16v-4M12 8h.01" />
           </svg>
         </button>
         <button
@@ -115,6 +98,20 @@
       </div>
 
       <div class="rail-group">
+        <button
+          type="button"
+          class="rail-btn"
+          data-rail-tab="params"
+          title="Mission Parameters &amp; Date Window"
+          aria-label="Simulation Parameters"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+            <circle cx="9" cy="7" r="2" fill="currentColor" />
+            <circle cx="15" cy="12" r="2" fill="currentColor" />
+            <circle cx="11" cy="17" r="2" fill="currentColor" />
+          </svg>
+        </button>
         <button
           type="button"
           id="about"
