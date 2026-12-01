@@ -1,5 +1,5 @@
 {
-  "status": "AWAITING_REVIEW",
-  "task_id": "T-011",
-  "summary": "Added Main UI tool buttons (sites, layers, ai, dashboard) to embedded Surface rail posting lh:open-main-tool, handled lh:open-main-tool in src/main.js, and added Info & Telemetry rail tab (#panel-info) to Main UI; npm run build passed (CHG-FE-006, class: big)."
+  "status": "DONE",
+  "summary": "Unified top .rail-group button order across Main UI and Surface mode (missions, sites, layers, info/metadata, ai, dashboard), moved Surface params tab to bottom .rail-group above #about and #left-collapse-btn, removed .rail-divider, and verified npm run build.",
+  "task_id": "T-012"
 }
