@@ -1,7 +1,5 @@
 {
-  "status": "AWAITING_REVIEW",
-  "task_id": "T-019",
-  "change_id": "CHG-FE-013",
-  "branch": "frontend/restore-surface-toolbar-and-timeline",
-  "summary": "Restored vertical Surface right-toolbar (#right-toolbar layout with compass, heading pill, and vertical button stack), bottom-dock CAM LIFT and loading progress pills in .bottom-top-row, and Surface SUN/EARTH visibility timeline (#surface-timeline-mount) wired to SurfaceViewport; npm run build passed with 0 errors."
+  "status": "DONE",
+  "summary": "Completed T-021: Pruned EQ quadtree subdivision beyond z=3 under opaque polar caps (|lat| >= 77.5 deg) in src/core/quadtreeTileManager.js and optimized MoonPolarCap compositing/caching/throttling in src/core/moonPolarCap.js. Verified npm run build succeeds.",
+  "task_id": "T-021"
 }

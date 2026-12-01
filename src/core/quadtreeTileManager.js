@@ -4,6 +4,8 @@ import { TileCache } from './tileCache.js';
 import { MoonPolarCapManager, POLAR_CAP_SURFACE_OFFSET } from './moonPolarCap.js';
 
 const OVERLAY_RADIUS_STEP = 0.00000015;
+const POLAR_PRUNE_ABS_LAT = 77.5;
+const POLAR_PRUNE_MAX_ZOOM = 3;
 
 function positiveMod(val, step) {
   if (!step || step <= 0) return 0;
@@ -349,8 +351,20 @@ export class QuadtreeTileManager {
     return null;
   }
 
+  isNodeCoveredByPolarCap(node) {
+    if (!this.polarCaps) return false;
+    const northOpaque =
+      this.polarCaps.north.isBaseReady && Boolean(this.polarCaps.north.mesh?.visible);
+    if (northOpaque && node.latStart >= POLAR_PRUNE_ABS_LAT) return true;
+    const southOpaque =
+      this.polarCaps.south.isBaseReady && Boolean(this.polarCaps.south.mesh?.visible);
+    if (southOpaque && node.latEnd <= -POLAR_PRUNE_ABS_LAT) return true;
+    return false;
+  }
+
   canNodeSplit(node, camDist = this._lastCamDist) {
     if (this.isHighLodBlocked(camDist)) return false;
+    if (node.z >= POLAR_PRUNE_MAX_ZOOM && this.isNodeCoveredByPolarCap(node)) return false;
 
     const layer = MAP_LAYERS[this.currentLayerId];
     if (!layer) return false;
@@ -847,10 +861,6 @@ export class QuadtreeTileManager {
       }
     };
 
-    for (const root of this.roots) {
-      traverse(root);
-    }
-
     if (this.polarCaps) {
       this.polarCaps.update(this._camDir, camDist, horizonCos, this._frustum, highLodBlocked);
       if (this.polarCaps.north.mesh?.visible || this.polarCaps.south.mesh?.visible) {
@@ -859,6 +869,10 @@ export class QuadtreeTileManager {
           POLAR_CAP_SURFACE_OFFSET
         );
       }
+    }
+
+    for (const root of this.roots) {
+      traverse(root);
     }
 
     return highestVisibleZoom;
