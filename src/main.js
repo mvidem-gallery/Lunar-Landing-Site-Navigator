@@ -233,10 +233,11 @@ async function bootstrap() {
         };
       })();
 
+      const modalOptions = { leftCollapsed: uiController._isLeftCollapsed };
       if (window.SurfaceRendererBridge && typeof window.SurfaceRendererBridge.open === 'function') {
-        window.SurfaceRendererBridge.open(resolved);
+        window.SurfaceRendererBridge.open(resolved, modalOptions);
       } else {
-        lunarHorizonModal.open(resolved);
+        lunarHorizonModal.open(resolved, modalOptions);
       }
       uiController.setViewModeUI(VIEW_MODES.SURFACE);
       workspaceShell.setViewMode(VIEW_MODES.SURFACE);
@@ -364,7 +365,13 @@ async function bootstrap() {
       if (event.origin !== window.location.origin) return;
       if (event.data?.type === 'lh:left-collapsed' && lunarHorizonModal.isOpen) {
         uiController.topFloatingBar?.classList.toggle('left-collapsed', Boolean(event.data.collapsed));
+      } else if (event.data?.type === 'lh:hud-state' && lunarHorizonModal.isOpen) {
+        uiController.updateSurfaceHud(event.data);
       }
+    });
+
+    uiController.onSurfaceQuickPointClick((key) => {
+      lunarHorizonModal.postMessage({ type: 'lh:select-point', key });
     });
 
     uiController.onSurfaceModeClick(() => {
@@ -558,6 +565,10 @@ async function bootstrap() {
     }
 
     uiController.onTopMissionClick(() => {
+      if (lunarHorizonModal.isOpen) {
+        lunarHorizonModal.postMessage({ type: 'lh:open-missions' });
+        return;
+      }
       uiController.setLeftCollapsed(false);
       uiController.setLeftTab('missions');
       missionPanel?.openMissionList();

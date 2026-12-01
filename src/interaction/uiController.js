@@ -50,6 +50,11 @@ export class UIController {
     this.topMissionNameEl = document.getElementById('top-mission-name');
     this.viewModeBtns = Array.from(document.querySelectorAll('[data-view-mode]'));
     this.bottomDock = document.getElementById('bottom-dock');
+    this.surfaceTopHud = document.getElementById('surface-top-hud');
+    this.surfaceQuickPointsEl = document.getElementById('surface-quick-points');
+    this.surfaceCoordsPillEl = document.getElementById('surface-coords-pill');
+    this.surfaceDemBadgeEl = document.getElementById('surface-dem-badge');
+    this.surfaceFovBadgeEl = document.getElementById('surface-fov-badge');
 
     // Легенда кольорів фаз траєкторії у нижній панелі (Cislunar View)
     this.trajPhaseLegendEl = document.getElementById('traj-phase-legend');
@@ -129,6 +134,7 @@ export class UIController {
     this.flyToCallback = null;
     this.viewModeChangeCallback = null;
     this.surfaceModeCallback = null;
+    this.surfaceQuickPointCallback = null;
     this.cislunarFocusChangeCallback = null;
     this.searchProvider = null;
     this.topMissionClickCallback = null;
@@ -320,6 +326,13 @@ export class UIController {
 
     this.topMissionPill?.addEventListener('click', () => {
       this.topMissionClickCallback?.();
+    });
+
+    this.surfaceQuickPointsEl?.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-lh-point-key]');
+      if (chip) {
+        this.surfaceQuickPointCallback?.(chip.dataset.lhPointKey);
+      }
     });
 
     // Перемикач спрощеної/натуральної траєкторії
@@ -582,6 +595,50 @@ export class UIController {
     this.surfaceModeCallback = callback;
   }
 
+  onSurfaceQuickPointClick(callback) {
+    this.surfaceQuickPointCallback = callback;
+  }
+
+  updateSurfaceHud({ missionName, coordsText, dataBadge, fovText, points } = {}) {
+    if (missionName && this.topMissionNameEl) {
+      this.topMissionNameEl.textContent = missionName;
+    }
+    if (this.surfaceCoordsPillEl && typeof coordsText === 'string' && coordsText.trim()) {
+      this.surfaceCoordsPillEl.textContent = coordsText;
+    }
+    if (this.surfaceDemBadgeEl && typeof dataBadge === 'string' && dataBadge.trim()) {
+      this.surfaceDemBadgeEl.textContent = dataBadge;
+    }
+    if (this.surfaceFovBadgeEl && typeof fovText === 'string' && fovText.trim()) {
+      this.surfaceFovBadgeEl.textContent = fovText;
+    }
+    if (this.surfaceQuickPointsEl && Array.isArray(points)) {
+      this.surfaceQuickPointsEl.replaceChildren();
+      for (const pt of points) {
+        if (!pt?.key) continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const kind = pt.kind === 'landing' ? 'landing' : pt.kind === 'custom' ? 'custom' : 'waypoint';
+        btn.className = `surface-quick-chip ${kind}${pt.active ? ' active' : ''}`;
+        btn.dataset.lhPointKey = pt.key;
+        if (pt.title) btn.title = pt.title;
+
+        if (pt.badge) {
+          const badgeEl = document.createElement('span');
+          badgeEl.className = 'sqp-badge';
+          badgeEl.textContent = pt.badge;
+          btn.appendChild(badgeEl);
+        }
+        const nameEl = document.createElement('span');
+        nameEl.className = 'sqp-name';
+        nameEl.textContent = pt.name || pt.key;
+        btn.appendChild(nameEl);
+
+        this.surfaceQuickPointsEl.appendChild(btn);
+      }
+    }
+  }
+
   setViewModeUI(mode) {
     const activeMode =
       mode === VIEW_MODES.CISLUNAR || mode === 'CISLUNAR_VIEW'
@@ -597,6 +654,9 @@ export class UIController {
     const isCislunar = activeMode === VIEW_MODES.CISLUNAR;
     document.body.classList.toggle('cislunar-mode', isCislunar);
     document.body.classList.toggle('surface-mode', isSurface);
+    if (!isSurface) {
+      this.topFloatingBar?.classList.toggle('left-collapsed', this._isLeftCollapsed);
+    }
     if (this.simpleTrajectoryBtn) {
       this.simpleTrajectoryBtn.hidden = !isCislunar;
       this.simpleTrajectoryBtn.setAttribute('aria-hidden', isCislunar ? 'false' : 'true');
