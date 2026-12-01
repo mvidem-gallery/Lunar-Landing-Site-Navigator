@@ -1,4 +1,4 @@
 {
   "status": "DONE",
-  "summary": "Upgraded Earth 3D model quality across Trajectory (Cislunar) and Cosmoport (Spaceports) modes (T-018) and merged into dev."
+  "summary": "Reviewed CHG-FE-011..013 and merged T-019 (vertical Surface right-toolbar, bottom-dock CAM LIFT, and Surface SUN/EARTH visibility timeline) into dev."
 }

@@ -202,7 +202,7 @@ tasks:
 
   - id: T-019
     owner: frontend
-    status: ready
+    status: done
     title: Restore vertical Surface right-toolbar, bottom-dock CAM LIFT, and Surface SUN/EARTH visibility timeline in Main UI
     branch: frontend/restore-surface-toolbar-and-timeline
     targets:
