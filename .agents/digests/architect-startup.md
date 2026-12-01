@@ -1,27 +1,25 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/fix-surface-ui-integration` (active)
+- **Prompt Integration Branch:** `prompt/fix-report-trajectory-ui-overlap` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
-- **Unreviewed Cap Status:** Backend `1/3` | Frontend `3/3`
+- **Unreviewed Cap Status:** Backend `1/3` | Frontend `0/3`
 
 ## Last Sub-Run Exit Signals
-- `backend`: **DONE** (task `T-002`) — Built unified Node.js API gateway (server/index.mjs) and service modules (server/services/assets, lunar-horizon, trajectory, report, datatable), integrated with vite.config.js via createGatewayVitePlugins(), defined OpenAPI 3.0.3 contract at .agents/contracts/openapi.yaml, resolved COR-OPS-001..005 service paths with thin legacy re-exports, and verified 9/9 gateway tests plus Vite production build.
-- `frontend`: **DONE** (task `T-005`) — Removed surface loading window, fixed mode-switch layout bugs (activeSurface reset on exit, ai-tab-active width scoping, left-collapsed sync), and integrated surface quick-point & telemetry HUD into main UI top-floating-bar.
-- `architect-ops`: **DONE** (task `T-001`) — Consolidated services/ (report, trajectory, lunar-horizon, datatable, moon-3d), updated .gitmodules, .gitignore, vite.config.js, package.json, and scripts/gdrive_upload.mjs, moved docs to docs/, removed unused files, and logged backend path corrections in corrections.yaml.
+- `backend`: **DONE** (task `T-008`) — Verified report esbuild bridge and trajectory LWP runner against initialized submodules, added worktree/uninitialized-submodule diagnostics and gateway tests (12/12 passing).
+- `frontend`: **DONE** (task `T-007`) — Fixed Surface HUD overlap in embedded lunar-horizon (compact/scrollable right-toolbar, wrapping bottom-top-row, offset webgl-notice, responsive left-dock auto-collapse, cache-busted client assets) and made main UI top-floating-bar header width responsive across left-collapsed and narrow viewports; verified npm run build.
+- `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- None
+- `T-008` (`backend`, **ready**): Verify report esbuild bridge and trajectory solver runner against initialized submodules
 
 ## Ready to Launch in Parallel
-- None
+- `backend` -> `T-008`: Verify report esbuild bridge and trajectory solver runner against initialized submodules
 
 ## Review SLA Queue (Backend)
-- `CHG-BE-001` [big] (`backend/unified-api-gateway`): Build unified Node.js API gateway (server/), OpenAPI 3.0.3 contract, Vite integration, and resolve COR-OPS-001..005 service paths
+- `CHG-BE-002` [medium] (`backend/verify-report-and-trajectory`): Non-breaking/non-structural verification and worktree/uninitialized-submodule diagnostics for report esbuild bridge and trajectory LWP runner (T-008)
 
 ## Review SLA Queue (Frontend)
-- `CHG-FE-001` [big] (`frontend/unified-ui-shell`): Rebuild unified UI shell (src/shell/) and API client layer (src/api/) preserving 3D Moon design, integrated with index.html, src/main.js, and src/style.css
-- `CHG-FE-002` [big] (`frontend/direct-surface-mode`): Remove Point mode and launch Surface mode directly inside the main UI across constants, sceneManager, uiController, missionPanel, surfaceContextMenu, lunarHorizonModal, lunar-horizon/client, and shell
-- `CHG-FE-003` [big] (`frontend/fix-surface-ui-integration`): Remove surface loading window, fix mode-switch layout bugs (shellSurface reset, ai-tab-active, left-collapsed sync), and integrate surface HUD into main UI top-floating-bar
+- None
 
 ## Draft Questions & Proposals to Promote
 - No draft questions

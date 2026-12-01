@@ -161,11 +161,19 @@ $('bts-meta-btn')?.addEventListener('click', () => {
   setLeftTab('metadata');
 });
 
+const compactViewportQuery = matchMedia('(max-width: 760px)');
 const initialLeftCollapsed =
   isEmbeddedInMainUI && initQuery.has('leftCollapsed')
     ? initQuery.get('leftCollapsed') === '1'
-    : matchMedia('(max-width: 760px)').matches;
+    : compactViewportQuery.matches;
 setLeftCollapsed(initialLeftCollapsed);
+
+const handleCompactViewportChange = (event) => {
+  if (event.matches && !document.body.classList.contains('left-collapsed')) {
+    setLeftCollapsed(true);
+  }
+};
+compactViewportQuery.addEventListener?.('change', handleCompactViewportChange);
 
 if (isEmbeddedInMainUI) {
   const hudObserver = new MutationObserver(() => syncHudToParent());
