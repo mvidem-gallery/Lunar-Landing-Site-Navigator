@@ -1,5 +1,5 @@
 {
   "status": "DONE",
-  "summary": "Fixed Surface HUD overlap in embedded lunar-horizon (compact/scrollable right-toolbar, wrapping bottom-top-row, offset webgl-notice, responsive left-dock auto-collapse, cache-busted client assets) and made main UI top-floating-bar header width responsive across left-collapsed and narrow viewports; verified npm run build.",
-  "task_id": "T-007"
+  "summary": "Completed T-009: added ResizeObserver on trackWrapEl (disconnected in dispose()) to prevent canvas stretching on dock/tab resize, added 60d/90d tick interval candidates with targetMinSpacingPx=175, and guarded major tick labels against left-edge clipping and horizontal collisions in src/interaction/timelineController.js. Verified npm run build succeeds.",
+  "task_id": "T-009"
 }
