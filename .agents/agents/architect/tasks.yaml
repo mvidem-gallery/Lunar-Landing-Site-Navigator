@@ -1,7 +1,7 @@
 tasks:
   - id: T-006
     owner: architect-ops
-    status: ready
+    status: done
     title: Initialize report & trajectory git submodules and build launch-window-prediction release binary
     branch: architect-ops/init-submodules-and-lwp
     targets:
@@ -16,7 +16,7 @@ tasks:
 
   - id: T-007
     owner: frontend
-    status: ready
+    status: done
     title: Fix Surface HUD overlap in embedded lunar-horizon and responsive header width in main UI
     branch: frontend/fix-ui-overlap
     targets:
@@ -32,7 +32,7 @@ tasks:
 
   - id: T-008
     owner: backend
-    status: pending
+    status: ready
     title: Verify report esbuild bridge and trajectory solver runner against initialized submodules
     branch: backend/verify-report-and-trajectory
     targets:
