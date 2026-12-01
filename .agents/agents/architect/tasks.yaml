@@ -94,3 +94,18 @@ tasks:
       - "In `src/main.js`, handle `lh:open-main-tool` so `dashboard` opens `dashboardModal` directly and `sites`/`layers`/`ai` exit Surface mode into the main 3D Lunar view and activate that drawer tab."
       - "In `index.html`, `src/interaction/uiController.js`, `src/style.css`, and `src/main.js`, add an `Info` (`data-rail-tab='info'`) rail button and `#panel-info` drawer pane matching Surface's `metadata` tab (Elevation Model NASA/LOLA, live Sun & Earth ephemeris telemetry, active site/mission summary, and Reference Frame / Data Sources: `MOON_ME`, `NASA / JPL Horizons`), styled with SpaceX Flight-Deck tokens."
       - "Verify `npm run build` succeeds with zero errors."
+
+  - id: T-012
+    owner: frontend
+    status: done
+    title: Unify shared rail tab order across Main UI and Surface mode and move custom Surface tabs to bottom
+    branch: frontend/unify-rail-tab-order
+    targets:
+      - src/lunar-horizon/client/index.html
+      - src/lunar-horizon/client/style.css
+      - index.html
+    depends_on: []
+    acceptance:
+      - "Keep the shared top `.rail-group` button order identical across Main UI (`index.html`) and Surface (`src/lunar-horizon/client/index.html`): Missions (`missions`), Landing Sites (`sites`), Layers (`layers`), Info (`info` / `metadata`), AI Report (`ai`), and Dashboard (`dashboard`)."
+      - "Move Surface-specific custom tabs (such as `data-rail-tab='params'` / Simulation Parameters) to the bottom `.rail-group` of `#left-rail` in `src/lunar-horizon/client/index.html` (above `#about` and `#left-collapse-btn`), removing the mid-list `.rail-divider`."
+      - "Verify `npm run build` succeeds with zero errors."
