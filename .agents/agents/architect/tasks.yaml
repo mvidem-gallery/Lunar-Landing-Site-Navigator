@@ -97,7 +97,7 @@ tasks:
 
   - id: T-012
     owner: frontend
-    status: ready
+    status: done
     title: Unify shared rail tab order across Main UI and Surface mode and move custom Surface tabs to bottom
     branch: frontend/unify-rail-tab-order
     targets:
