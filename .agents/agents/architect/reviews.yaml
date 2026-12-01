@@ -92,3 +92,24 @@ reviews:
     patch_id: a873eaf94034b1e6f9d014599244ff1ac1084db2
     verdict: reviewed-ok
     summary: Deleted standalone Surface iframe frontend and rebuilt Surface mode natively inside Main UI via SurfaceViewport, preserving shared left rail, top HUD, TimelineController, and #panel-info integration (T-015).
+  - change_id: CHG-FE-011
+    role: frontend
+    class: medium
+    commit_sha: 50d86597cf5c7908a174862e1da83db3afba6b82
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Surface right toolbar collapse button and auto-select Surface subtab in MissionPanel (T-017).
+  - change_id: CHG-FE-012
+    role: frontend
+    class: medium
+    commit_sha: 1b08ce318c7337830157468df48b85bebf5c5d0e
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Earth 3D model tessellation, texture caching/anisotropy, shader & starfield quality upgrade (T-018).
+  - change_id: CHG-FE-013
+    role: frontend
+    class: big
+    commit_sha: d280aa413fbbcd2d81c70e2ac59a161a857e944d
+    patch_id: fee469077370aea46778459a404e6383e65ece6b
+    verdict: reviewed-ok
+    summary: Restored vertical Surface right-toolbar (#right-toolbar layout), bottom-dock CAM LIFT & loading pills, and Surface SUN/EARTH visibility timeline (#surface-timeline-mount) wired to SurfaceViewport (T-019).

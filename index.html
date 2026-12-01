@@ -938,15 +938,39 @@
           </div>
         </div>
 
+        <div id="surface-loading-pills" class="surface-loading-pills" aria-live="polite">
+          <div class="loading-row" id="surface-mission-loading-row" hidden>
+            <progress id="surface-mission-progress" aria-label="Surface mission loading progress"></progress>
+            <span id="surface-mission-progress-count"></span>
+          </div>
+          <div class="loading-row imagery-loading-row" id="surface-imagery-loading-row" hidden>
+            <progress id="surface-imagery-progress" aria-label="Surface imagery loading progress"></progress>
+            <span id="surface-imagery-progress-count"></span>
+          </div>
+        </div>
+
         <div id="traj-phase-legend" class="traj-phase-legend" aria-label="Trajectory Phase Legend"></div>
 
         <div id="scale-bar-container">
           <span id="scale-label" class="scale-label">500 km</span>
           <div id="scale-line" class="scale-line"></div>
         </div>
+
+        <div id="surface-cam-lift-widget" class="surface-cam-lift-widget" title="Extra height above the landing view">
+          <div class="camera-lift-head">
+            <span class="bts-label">CAM LIFT</span>
+            <output id="surface-eye-label" class="camera-lift-val">0 m</output>
+          </div>
+          <input id="surface-camera-lift" type="range" min="0" max="10000" step="10" value="0" />
+          <div class="surface-cam-lift-actions">
+            <button type="button" id="surface-look-down" class="surface-lift-mini-btn" title="Look straight down from elevated view">NADIR</button>
+            <button type="button" id="surface-reset-lift" class="surface-lift-mini-btn" title="Return to observer landing view">RESET</button>
+          </div>
+        </div>
       </div>
 
       <div id="timeline-mount"></div>
+      <div id="surface-timeline-mount"></div>
     </div>
 
     <!-- Mode Transition Loading HUD (3D Moon <-> Trajectory <-> Surface Return) -->
