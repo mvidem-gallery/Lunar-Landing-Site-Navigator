@@ -1,18 +1,18 @@
 .lh-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   background: #040507;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: scale(1.016);
+  transform: scale(1.012);
   transition:
-    opacity 0.26s ease,
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.26s ease;
+    opacity 0.24s ease,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.24s ease;
 }
 
 .lh-modal-backdrop.open {
