@@ -234,7 +234,7 @@ tasks:
 
   - id: T-021
     owner: frontend
-    status: ready
+    status: done
     title: Optimize Moon polar visualization performance (prune EQ quadtree under opaque polar cap + optimize MoonPolarCap compositing)
     branch: frontend/optimize-moon-polar-performance
     targets:
