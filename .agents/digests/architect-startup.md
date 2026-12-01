@@ -10,10 +10,10 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- None
+- `T-012` (`frontend`, **ready**): Unify shared rail tab order across Main UI and Surface mode and move custom Surface tabs to bottom
 
 ## Ready to Launch in Parallel
-- None
+- `frontend` -> `T-012`: Unify shared rail tab order across Main UI and Surface mode and move custom Surface tabs to bottom
 
 ## Review SLA Queue (Backend)
 - None
