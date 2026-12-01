@@ -1,5 +1,5 @@
 {
   "status": "AWAITING_REVIEW",
-  "summary": "Implemented Spaceports (Cosmoports) rail tab, SpaceportsPanel with GET /api/trajectory/catalog integration, and EarthSpaceportViewer 3D Earth globe with bidirectional selection and MissionPanel trajectory recalculation (CHG-FE-009, npm run build passed).",
-  "task_id": "T-014"
+  "summary": "Deleted standalone Surface iframe frontend and rebuilt Surface mode natively inside Main UI (CHG-FE-010). Vite transformed all 72 modules; writeBundle awaits Backend T-016 removal of STATIC_CLIENT_FILES copy in server/services/lunar-horizon/middleware.mjs.",
+  "task_id": "T-015"
 }
