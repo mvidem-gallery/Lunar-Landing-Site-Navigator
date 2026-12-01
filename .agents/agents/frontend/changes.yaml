@@ -59,3 +59,8 @@ changes:
     branch: frontend/upgrade-earth-model-quality
     status: active
     summary: Upgrade Earth 3D tessellation, texture caching/anisotropy, surface/cloud/atmosphere shaders, and EarthSpaceportViewer starfield/pins/fly-to smoothness (non-breaking, non-structural visual quality upgrade for T-018)
+  - id: CHG-FE-013
+    class: big
+    branch: frontend/restore-surface-toolbar-and-timeline
+    status: active
+    summary: Restore vertical Surface right-toolbar, bottom-dock CAM LIFT and loading pills, and Surface SUN/EARTH visibility timeline in Main UI (T-019)

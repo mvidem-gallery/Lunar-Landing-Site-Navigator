@@ -67,6 +67,7 @@ export class SurfaceViewport {
   constructor({
     container,
     paramsContainer = null,
+    timelineContainer = null,
     onHudStateChange = null,
     onTelemetryChange = null,
     onTimeChange = null,
@@ -74,6 +75,7 @@ export class SurfaceViewport {
   } = {}) {
     this.container = container;
     this.paramsContainer = paramsContainer;
+    this.timelineContainer = timelineContainer;
     this.onHudStateChange = onHudStateChange;
     this.onTelemetryChange = onTelemetryChange;
     this.onTimeChange = onTimeChange;
@@ -83,6 +85,8 @@ export class SurfaceViewport {
     this._isDisposed = false;
     this._initialized = false;
     this._rafId = null;
+    this._playing = false;
+    this._lastFrame = 0;
 
     this._webglAvailable = true;
     this._scene = null;
@@ -96,6 +100,7 @@ export class SurfaceViewport {
     this._sunGlow = null;
     this._lander = null;
     this._resizeObserver = null;
+    this._timelineResizeObserver = null;
 
     this._reliefLighting = false;
     this._solarIntensity = 0;
@@ -148,6 +153,8 @@ export class SurfaceViewport {
 
     this._dom = {};
     this._paramDom = {};
+    this._timelineDom = {};
+    this._bottomDom = {};
     this._activeMissionMeta = null;
 
     this._onLoop = this._loop.bind(this);
@@ -159,6 +166,8 @@ export class SurfaceViewport {
 
     this._buildViewportDOM();
     this._buildParamsDOM();
+    this._buildTimelineDOM();
+    this._bindBottomDockDom();
     this._initThree();
     this._bindEvents();
   }
@@ -173,34 +182,48 @@ export class SurfaceViewport {
           type="button"
           class="surface-toolbar-collapse-btn right-toolbar-collapse-btn section-arrow-btn"
           data-surface="toolbar-collapse"
-          title="Collapse / Expand Surface Tools"
+          title="Collapse / Expand Camera & Display Tools"
           aria-expanded="true"
         >
           <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M4 6l4 4 4-4" />
           </svg>
         </button>
-        <div class="surface-toolbar-body" data-surface="toolbar-body">
-          <div class="surface-compass-pill" data-surface="compass" title="Observer Heading">N · 000°</div>
-          <div class="surface-tool-row">
-            <button type="button" class="surface-tool-btn" data-surface="inspect-lander" aria-pressed="false" title="Orbit around the lander">LND</button>
-            <button type="button" class="surface-tool-btn" data-surface="look-sun" title="Face Sun">SUN</button>
-            <button type="button" class="surface-tool-btn" data-surface="look-earth" title="Face Earth">EARTH</button>
-            <button type="button" class="surface-tool-btn" data-surface="look-north" title="Face North">N</button>
+        <div class="surface-toolbar-body right-toolbar-body" data-surface="toolbar-body">
+          <div class="lunar-compass" title="Camera Heading / Sun Bearing">
+            <span class="compass-n">N</span>
+            <svg data-surface="compass-needle" viewBox="0 0 24 24" width="20" height="20">
+              <path d="M12 3l2.8 9H9.2L12 3z" fill="#ef4444" />
+              <path d="M12 21l-2.8-9h5.6L12 21z" fill="#525f70" />
+            </svg>
+            <span data-surface="compass-sun-dot" class="compass-sun-dot" title="Sun Bearing" hidden></span>
           </div>
-          <div class="surface-tool-row">
-            <button type="button" class="surface-tool-btn" data-surface="relief-light" aria-pressed="false" title="Toggle fixed relief lighting">RELIEF</button>
-            <button type="button" class="surface-tool-btn active" data-surface="imagery" aria-pressed="true" title="Toggle LRO WAC orbital imagery">IMG</button>
-            <button type="button" class="surface-tool-btn" data-surface="wireframe" aria-pressed="false" title="Toggle terrain wireframe">WIRE</button>
-            <button type="button" class="surface-tool-btn active" data-surface="disc-scale" aria-pressed="true" title="Discs 3× magnified (click for 1:1)">×3</button>
-            <button type="button" class="surface-tool-btn" data-surface="sky-elevation" aria-pressed="false" title="Show Sun & Earth elevation angles above horizon">EL°</button>
-          </div>
-          <div class="surface-lift-row">
-            <span class="surface-lift-label">ALT</span>
-            <input type="range" class="surface-lift-slider" data-surface="camera-lift" min="0" max="10000" step="10" value="0" title="Camera lift above surface" />
-            <span class="surface-lift-value" data-surface="eye-label">0 m</span>
-            <button type="button" class="surface-tool-btn" data-surface="look-down" title="Elevated nadir look-down">NADIR</button>
-            <button type="button" class="surface-tool-btn" data-surface="reset-lift" title="Reset camera lift">RST</button>
+          <span class="compass-heading-pill" data-surface="compass" title="Observer Heading">N · 000°</span>
+
+          <div class="right-btn-stack">
+            <button type="button" class="right-tool-btn" data-surface="look-sun" title="Find & Look at Sun">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" />
+              </svg>
+            </button>
+            <button type="button" class="right-tool-btn" data-surface="look-earth" title="Find & Look at Earth">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18" />
+              </svg>
+            </button>
+            <button type="button" class="right-tool-btn" data-surface="look-north" title="Face North (000°)">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7">
+                <path d="M12 19V5M6 11l6-6 6 6" />
+              </svg>
+            </button>
+            <button type="button" class="right-tool-btn right-tool-text" data-surface="inspect-lander" aria-pressed="false" title="Orbit around the lander / Observer view">LND</button>
+            <button type="button" class="right-tool-btn right-tool-text active" data-surface="imagery" aria-pressed="true" title="Toggle LRO WAC Orbital Imagery">IMG</button>
+            <button type="button" class="right-tool-btn right-tool-text" data-surface="relief-light" aria-pressed="false" title="Toggle Terrain Relief Lighting">LIT</button>
+            <button type="button" class="right-tool-btn right-tool-text" data-surface="wireframe" aria-pressed="false" title="Toggle Terrain Wireframe">WIR</button>
+            <button type="button" class="right-tool-btn right-tool-text active" data-surface="disc-scale" aria-pressed="true" title="Toggle between 3× display and true angular size">×3</button>
+            <button type="button" class="right-tool-btn right-tool-text" data-surface="sky-elevation" aria-pressed="false" title="Show Sun & Earth elevation angles above horizon (°)">EL°</button>
           </div>
         </div>
       </div>
@@ -213,6 +236,8 @@ export class SurfaceViewport {
       earthLabel: q('earth-label'),
       toolbarCollapse: q('toolbar-collapse'),
       toolbarBody: q('toolbar-body'),
+      compassNeedle: q('compass-needle'),
+      compassSunDot: q('compass-sun-dot'),
       compass: q('compass'),
       inspectLander: q('inspect-lander'),
       lookSun: q('look-sun'),
@@ -223,10 +248,85 @@ export class SurfaceViewport {
       wireframe: q('wireframe'),
       discScale: q('disc-scale'),
       skyElevation: q('sky-elevation'),
-      cameraLift: q('camera-lift'),
-      eyeLabel: q('eye-label'),
-      lookDown: q('look-down'),
-      resetLift: q('reset-lift'),
+    };
+  }
+
+  _buildTimelineDOM() {
+    const mount = this.timelineContainer || document.getElementById('surface-timeline-mount');
+    if (!mount) return;
+    mount.innerHTML = `
+      <section class="surface-scene-console" data-st="console" aria-label="Surface mission timeline">
+        <div class="surface-timeline-bar">
+          <div class="surface-timeline-controls-box">
+            <div class="surface-timeline-transport-row">
+              <div class="surface-timeline-btn-group">
+                <button type="button" class="tl-btn" data-st="play" disabled aria-label="Play">▶</button>
+                <select class="tl-speed-select" data-st="speed" aria-label="Playback speed">
+                  <option value="3600">1 hr/s</option>
+                  <option value="21600" selected>6 hr/s</option>
+                  <option value="86400">1 d/s</option>
+                </select>
+              </div>
+              <span class="tl-duration-pill" data-st="duration">—</span>
+            </div>
+            <div class="surface-timeline-date-row">
+              <span class="timeline-utc-readout" data-st="current-time">— UTC</span>
+            </div>
+          </div>
+
+          <div class="surface-timeline-track-area" data-st="track-area">
+            <div class="timeline-scrubber-row">
+              <span class="time-bound" data-st="start-label">Landing</span>
+              <input type="range" data-st="time" min="0" max="1000" value="0" disabled aria-label="Mission time scrubber" />
+              <span class="time-bound" data-st="end-label">Mission end</span>
+            </div>
+            <div class="timeline-tracks">
+              <span class="track-name sun-track">SUN</span>
+              <canvas class="track-bar sun-track" data-st="sun-track" height="10" aria-label="Sunlight intervals"></canvas>
+              <span class="track-total sun-track" data-st="sun-total">—</span>
+              <span class="track-name earth-track">EARTH</span>
+              <canvas class="track-bar earth-track" data-st="earth-track" height="10" aria-label="Earth visibility intervals"></canvas>
+              <span class="track-total earth-track" data-st="earth-total">—</span>
+              <div class="track-marker-area" aria-hidden="true">
+                <span class="surface-track-time-marker" data-st="marker" hidden></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const q = (sel) => mount.querySelector(`[data-st="${sel}"]`);
+    this._timelineDom = {
+      console: q('console'),
+      play: q('play'),
+      speed: q('speed'),
+      duration: q('duration'),
+      currentTime: q('current-time'),
+      trackArea: q('track-area'),
+      startLabel: q('start-label'),
+      endLabel: q('end-label'),
+      time: q('time'),
+      sunTrack: q('sun-track'),
+      sunTotal: q('sun-total'),
+      earthTrack: q('earth-track'),
+      earthTotal: q('earth-total'),
+      marker: q('marker'),
+    };
+  }
+
+  _bindBottomDockDom() {
+    this._bottomDom = {
+      cameraLift: document.getElementById('surface-camera-lift'),
+      eyeLabel: document.getElementById('surface-eye-label'),
+      lookDown: document.getElementById('surface-look-down'),
+      resetLift: document.getElementById('surface-reset-lift'),
+      missionLoading: document.getElementById('surface-mission-loading-row'),
+      missionProgress: document.getElementById('surface-mission-progress'),
+      missionProgressCount: document.getElementById('surface-mission-progress-count'),
+      imageryLoading: document.getElementById('surface-imagery-loading-row'),
+      imageryProgress: document.getElementById('surface-imagery-progress'),
+      imageryProgressCount: document.getElementById('surface-imagery-progress-count'),
     };
   }
 
@@ -520,12 +620,36 @@ export class SurfaceViewport {
     this._dom.wireframe?.addEventListener('click', () => this.toggleWireframe());
     this._dom.discScale?.addEventListener('click', () => this.toggleDiscScale());
     this._dom.skyElevation?.addEventListener('click', () => this.toggleSkyElevations());
-    this._dom.cameraLift?.addEventListener('input', () => {
+    this._bottomDom.cameraLift?.addEventListener('input', () => {
       if (this._inspectingLander) this._setLanderView(false);
       else this._updateCameraLift();
     });
-    this._dom.lookDown?.addEventListener('click', () => this.lookDown());
-    this._dom.resetLift?.addEventListener('click', () => this.resetLift());
+    this._bottomDom.lookDown?.addEventListener('click', () => this.lookDown());
+    this._bottomDom.resetLift?.addEventListener('click', () => this.resetLift());
+
+    this._timelineDom.play?.addEventListener('click', () => {
+      if (!this._mission || !this._ephem) return;
+      if (!this._playing && this._t >= this._mission.end) {
+        this._t = this._mission.start;
+      }
+      this._setPlaying(!this._playing);
+      this._updateSceneAtTime();
+      this.onTimeChange?.(new Date(this._t));
+    });
+
+    this._timelineDom.time?.addEventListener('input', () => {
+      if (!this._mission || !this._ephem) return;
+      this._setPlaying(false);
+      const frac = Number(this._timelineDom.time.valueAsNumber || 0) / 1000;
+      this._t = this._mission.start + frac * (this._mission.end - this._mission.start);
+      this._updateSceneAtTime();
+      this.onTimeChange?.(new Date(this._t));
+    });
+
+    if (this._timelineDom.trackArea) {
+      this._timelineResizeObserver = new ResizeObserver(() => this._drawTracks());
+      this._timelineResizeObserver.observe(this._timelineDom.trackArea);
+    }
 
     this._paramDom.form?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -550,8 +674,10 @@ export class SurfaceViewport {
     this._handleResize();
 
     if (!this._rafId) {
+      this._lastFrame = 0;
       this._rafId = requestAnimationFrame(this._onLoop);
     }
+    requestAnimationFrame(() => this._drawTracks());
 
     const hasTarget = Number.isFinite(Number(targetData?.lat)) && Number.isFinite(Number(targetData?.lon));
     if (hasTarget) {
@@ -590,6 +716,7 @@ export class SurfaceViewport {
 
   deactivate() {
     this._isActive = false;
+    this._setPlaying(false);
     this.container?.setAttribute('aria-hidden', 'true');
     if (this._rafId) {
       cancelAnimationFrame(this._rafId);
@@ -759,8 +886,8 @@ export class SurfaceViewport {
 
   lookDown() {
     if (this._inspectingLander) this._setLanderView(false);
-    if (this._dom.cameraLift && !this._dom.cameraLift.valueAsNumber) {
-      this._dom.cameraLift.value = this._dom.cameraLift.max;
+    if (this._bottomDom.cameraLift && !this._bottomDom.cameraLift.valueAsNumber) {
+      this._bottomDom.cameraLift.value = this._bottomDom.cameraLift.max;
     }
     this._updateCameraLift();
     this._pitch = -85;
@@ -769,7 +896,7 @@ export class SurfaceViewport {
 
   resetLift() {
     if (this._inspectingLander) this._setLanderView(false);
-    if (this._dom.cameraLift) this._dom.cameraLift.value = '0';
+    if (this._bottomDom.cameraLift) this._bottomDom.cameraLift.value = '0';
     this._updateCameraLift();
     this._pitch = 4;
     this._orient();
@@ -793,9 +920,9 @@ export class SurfaceViewport {
   }
 
   _updateCameraLift(updateSky = true) {
-    const lift = Number(this._dom.cameraLift?.value || 0);
-    if (this._dom.eyeLabel) {
-      this._dom.eyeLabel.textContent = lift < 1000 ? `${fmt(lift, 0)} m` : `${fmt(lift / 1000, 2)} km`;
+    const lift = Number(this._bottomDom.cameraLift?.value || 0);
+    if (this._bottomDom.eyeLabel) {
+      this._bottomDom.eyeLabel.textContent = lift < 1000 ? `${fmt(lift, 0)} m` : `${fmt(lift / 1000, 2)} km`;
     }
     if (this._terrain && !this._overview) {
       this._camera.position.y = this._cameraBaseHeight + lift;
@@ -827,11 +954,28 @@ export class SurfaceViewport {
     if (this._ephem) this._updateSkyObjects(this._evaluate(this._t));
   }
 
-  _updateCompass(heading) {
+  _updateCompass(heading, sunAz = NaN) {
     const angle = ((heading % 360) + 360) % 360;
     if (this._dom.compass) {
       const dir = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(angle / 45) % 8];
       this._dom.compass.textContent = `${dir} · ${String(Math.round(angle) % 360).padStart(3, '0')}°`;
+    }
+    if (this._dom.compassNeedle) {
+      this._dom.compassNeedle.style.transform = `rotate(${-angle}deg)`;
+    }
+    if (this._dom.compassSunDot) {
+      const resolvedSunAz = Number.isFinite(sunAz)
+        ? sunAz
+        : this._ephem
+          ? interpolate(this._ephem.sun, this._t)[1]
+          : NaN;
+      if (Number.isFinite(resolvedSunAz)) {
+        const relDeg = (resolvedSunAz - angle + 360) % 360;
+        this._dom.compassSunDot.hidden = false;
+        this._dom.compassSunDot.style.transform = `translate(-50%, -50%) rotate(${relDeg}deg) translateY(-16px)`;
+      } else {
+        this._dom.compassSunDot.hidden = true;
+      }
     }
   }
 
@@ -865,22 +1009,29 @@ export class SurfaceViewport {
   }
 
   _showProgress(kind, complete, total, note = '') {
-    const row = kind === 'mission' ? this._paramDom.missionLoading : this._paramDom.imageryLoading;
-    const bar = kind === 'mission' ? this._paramDom.missionProgress : this._paramDom.imageryProgress;
-    const count =
-      kind === 'mission' ? this._paramDom.missionProgressCount : this._paramDom.imageryProgressCount;
-    if (!row || !bar) return;
-    row.hidden = false;
-    if (total) {
-      bar.max = total;
-      bar.value = complete;
-    } else {
-      bar.removeAttribute('value');
+    const targets = [
+      kind === 'mission'
+        ? [this._bottomDom.missionLoading, this._bottomDom.missionProgress, this._bottomDom.missionProgressCount]
+        : [this._bottomDom.imageryLoading, this._bottomDom.imageryProgress, this._bottomDom.imageryProgressCount],
+      kind === 'mission'
+        ? [this._paramDom.missionLoading, this._paramDom.missionProgress, this._paramDom.missionProgressCount]
+        : [this._paramDom.imageryLoading, this._paramDom.imageryProgress, this._paramDom.imageryProgressCount],
+    ];
+    for (const [row, bar, count] of targets) {
+      if (!row || !bar) continue;
+      row.hidden = false;
+      if (total) {
+        bar.max = total;
+        bar.value = complete;
+      } else {
+        bar.removeAttribute('value');
+      }
+      if (count) count.textContent = note;
     }
-    if (count) count.textContent = note;
   }
 
   _setBusy(busy) {
+    if (this._bottomDom.missionLoading) this._bottomDom.missionLoading.hidden = !busy;
     if (this._paramDom.missionLoading) this._paramDom.missionLoading.hidden = !busy;
     if (this._paramDom.calculate) {
       this._paramDom.calculate.disabled = busy;
@@ -1172,7 +1323,7 @@ export class SurfaceViewport {
     this._scene.add(this._mesh);
     void this._loadOrbitalImagery(data, this._mesh).catch(() => {});
     this._positionLander(data, height);
-    if (newSite && this._dom.cameraLift) this._dom.cameraLift.value = '0';
+    if (newSite && this._bottomDom.cameraLift) this._bottomDom.cameraLift.value = '0';
     if (this._inspectingLander) this._setLanderView(false);
     else {
       this._camera.position.set(0, this._cameraBaseHeight, 0);
@@ -1290,6 +1441,7 @@ export class SurfaceViewport {
     );
 
     if (request.signal.aborted || this._mesh !== target) return;
+    if (this._bottomDom.imageryLoading) this._bottomDom.imageryLoading.hidden = true;
     if (this._paramDom.imageryLoading) this._paramDom.imageryLoading.hidden = true;
     if (result.received) showTextures();
     this._imageryLabel =
@@ -1448,7 +1600,71 @@ export class SurfaceViewport {
       totals[key] = label;
       if (domEl) domEl.textContent = label;
     }
+    if (this._timelineDom.sunTotal) this._timelineDom.sunTotal.textContent = totals.sm || '—';
+    if (this._timelineDom.earthTotal) this._timelineDom.earthTotal.textContent = totals.em || '—';
     this._totals = totals;
+    this._drawTracks();
+  }
+
+  _setPlaying(playing) {
+    this._playing = Boolean(playing);
+    if (this._timelineDom.play) {
+      this._timelineDom.play.textContent = this._playing ? '⏸' : '▶';
+      this._timelineDom.play.setAttribute('aria-label', this._playing ? 'Pause' : 'Play');
+    }
+  }
+
+  _drawTracks() {
+    if (!this._analysis.length || !this._mission) return;
+    const span = this._mission.end - this._mission.start;
+    if (span <= 0) return;
+
+    for (const [canvas, key, color] of [
+      [this._timelineDom.sunTrack, 'sm', '#f59e0b'],
+      [this._timelineDom.earthTrack, 'em', '#0095ff'],
+    ]) {
+      if (!canvas) continue;
+      const width = canvas.clientWidth;
+      if (!width) continue;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+      canvas.width = Math.max(100, width * 2);
+      canvas.height = 20;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillRect(0, 0, canvas.width, 20);
+      ctx.fillStyle = color;
+      for (let i = 1; i < this._analysis.length; i++) {
+        const a = this._analysis[i - 1];
+        const b = this._analysis[i];
+        let left = a.t;
+        let right = b.t;
+        if (a[key] <= 0 && b[key] <= 0) continue;
+        if (a[key] <= 0) left = a.t + ((b.t - a.t) * -a[key]) / (b[key] - a[key]);
+        if (b[key] <= 0) right = a.t + ((b.t - a.t) * a[key]) / (a[key] - b[key]);
+        ctx.fillRect(
+          ((left - this._mission.start) / span) * canvas.width,
+          0,
+          Math.max(0.4, ((right - left) / span) * canvas.width),
+          20
+        );
+      }
+    }
+  }
+
+  _updateTimelineUI() {
+    if (!this._mission) return;
+    if (this._timelineDom.currentTime) {
+      this._timelineDom.currentTime.textContent = `${dateLabel(this._t, true)} UTC`;
+    }
+    const span = this._mission.end - this._mission.start;
+    const progress = span > 0 ? Math.max(0, Math.min(1, (this._t - this._mission.start) / span)) : 0;
+    if (this._timelineDom.time) {
+      this._timelineDom.time.value = String(progress * 1000);
+    }
+    if (this._timelineDom.marker) {
+      this._timelineDom.marker.style.left = `${progress * 100}%`;
+      this._timelineDom.marker.hidden = false;
+    }
   }
 
   async _assessMission(m, tr, current) {
@@ -1521,8 +1737,9 @@ export class SurfaceViewport {
   _updateSceneAtTime() {
     if (!this._ephem || !this._terrain) return;
     const v = this._evaluate(this._t);
+    this._updateTimelineUI();
     this._updateSkyObjects(v);
-    this._updateCompass(this._inspectingLander ? this._orbitAzimuth + 180 : this._az);
+    this._updateCompass(this._inspectingLander ? this._orbitAzimuth + 180 : this._az, v.s[1]);
     const dir = direction(v.s[1], v.s[2]);
     this._light.position.set(dir[0] * 10000, dir[1] * 10000, dir[2] * 10000);
     this._solarIntensity = v.s[2] > -2 ? 3.1 : 0;
@@ -1704,10 +1921,18 @@ export class SurfaceViewport {
       if (this._terrain !== tr) this._renderTerrain(tr, m.height);
 
       this._t = m.start;
+      this._setPlaying(false);
       this._analyze();
       this._updateSceneAtTime();
       this.look('earth');
       this.onTimeChange?.(new Date(this._t), { mission: m });
+
+      if (this._timelineDom.startLabel) this._timelineDom.startLabel.textContent = dateLabel(m.start, true);
+      if (this._timelineDom.endLabel) this._timelineDom.endLabel.textContent = dateLabel(m.end, true);
+      if (this._timelineDom.duration) this._timelineDom.duration.textContent = `${fmt((m.end - m.start) / 864e5, 1)} days`;
+      if (this._timelineDom.play) this._timelineDom.play.disabled = false;
+      if (this._timelineDom.time) this._timelineDom.time.disabled = false;
+      requestAnimationFrame(() => this._drawTracks());
 
       if (this._paramDom.exportBtn) this._paramDom.exportBtn.disabled = false;
       this._emitHudState();
@@ -1838,6 +2063,17 @@ export class SurfaceViewport {
       return;
     }
     this._rafId = requestAnimationFrame(this._onLoop);
+    const delta = this._lastFrame ? Math.min((now - this._lastFrame) / 1000, 0.1) : 0;
+    this._lastFrame = now;
+    if (this._playing && this._mission && this._ephem) {
+      const speedSecPerSec = Number(this._timelineDom.speed?.value || 21600);
+      this._t = Math.min(this._mission.end, this._t + delta * speedSecPerSec * 1000);
+      if (this._t >= this._mission.end) {
+        this._setPlaying(false);
+      }
+      this._updateSceneAtTime();
+      this.onTimeChange?.(new Date(this._t));
+    }
     this._advanceTerrainOverview(now);
     this._skyVisuals.followCamera(this._camera.position);
     this._renderer.render(this._scene, this._camera);
@@ -1852,6 +2088,7 @@ export class SurfaceViewport {
     this.deactivate();
     this._imageryRequest?.abort();
     this._resizeObserver?.disconnect();
+    this._timelineResizeObserver?.disconnect();
     this._terrainWorker?.terminate();
     this._terrainWorker = null;
     this._renderer?.dispose?.();
