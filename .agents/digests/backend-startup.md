@@ -1,7 +1,7 @@
 # Backend Startup Digest
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
-- **Unreviewed Changes:** `0/3` (4th forces `AWAITING_REVIEW`)
+- **Unreviewed Changes:** `1/3` (4th forces `AWAITING_REVIEW`)
 
 ## Assigned Tasks
 - `T-016` [ready] (`backend/lunar-horizon-api-only`): Remove standalone Lunar Horizon client HTML serving and update gateway tests
