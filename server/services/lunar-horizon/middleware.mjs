@@ -8,35 +8,16 @@ import { ensureDriveFile, hasDriveFile, preferLocalAssets } from '../assets/driv
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '../../..');
-const CLIENT_DIR = path.join(PROJECT_ROOT, 'src', 'lunar-horizon', 'client');
 const DATA_DIR = path.join(PROJECT_ROOT, 'services', 'lunar-horizon', 'data');
 const ASSETS_DIR = path.join(PROJECT_ROOT, 'services', 'lunar-horizon', 'assets');
 
 const MIME_TYPES = {
-  '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.bin': 'application/octet-stream',
   '.packed': 'application/octet-stream',
   '.webp': 'image/webp',
 };
-
-const STATIC_CLIENT_FILES = [
-  'index.html',
-  'style.css',
-  'app.js',
-  'missions.js',
-  'dem.js',
-  'imagery.js',
-  'lander.js',
-  'math.js',
-  'mission.js',
-  'sky.js',
-  'sky-render.js',
-  'terrain-mesh.js',
-  'terrain-worker.js',
-];
 
 const STATIC_DATA_FILES = ['terrain.json', 'far.json', 'global-dem.bin'];
 const STATIC_ASSET_FILES = ['three.js', 'earth-blue-marble.webp', 'stars-hyg.bin'];
@@ -155,16 +136,6 @@ export function createLunarHorizonMiddleware({ warmup = false } = {}) {
 
   const middleware = async function lunarHorizonMiddleware(req, res, next) {
     try {
-      const originalUrl = req.originalUrl || req.url || '/';
-      const parsedOriginal = new URL(originalUrl, 'http://localhost');
-
-      // Ensure trailing slash for relative paths (./app.js, ./api/...)
-      if (parsedOriginal.pathname === '/lunar-horizon') {
-        res.writeHead(302, { Location: `/lunar-horizon/${parsedOriginal.search}` });
-        res.end();
-        return;
-      }
-
       const url = new URL(req.url || '/', 'http://localhost');
       const pathname = url.pathname;
 
@@ -185,31 +156,20 @@ export function createLunarHorizonMiddleware({ warmup = false } = {}) {
       }
 
       let filePath = null;
-      let isStaticDataOrAsset = false;
-
-      if (pathname === '/' || pathname === '/index.html') {
-        filePath = path.join(CLIENT_DIR, 'index.html');
-      } else {
-        const rel = pathname.replace(/^\/+/, '');
-        if (!rel.includes('..')) {
-          if (STATIC_CLIENT_FILES.includes(rel)) {
-            const candidateClient = path.join(CLIENT_DIR, rel);
-            if (fs.existsSync(candidateClient)) filePath = candidateClient;
-          } else if (STATIC_ASSET_FILES.includes(rel)) {
-            filePath = await resolveLunarHorizonFile(
-              'services/lunar-horizon/assets',
-              rel,
-              ASSETS_DIR
-            );
-            isStaticDataOrAsset = true;
-          } else if (STATIC_DATA_FILES.includes(rel)) {
-            filePath = await resolveLunarHorizonFile(
-              'services/lunar-horizon/data',
-              rel,
-              DATA_DIR
-            );
-            isStaticDataOrAsset = true;
-          }
+      const rel = pathname.replace(/^\/+/, '');
+      if (rel && !rel.includes('..')) {
+        if (STATIC_ASSET_FILES.includes(rel)) {
+          filePath = await resolveLunarHorizonFile(
+            'services/lunar-horizon/assets',
+            rel,
+            ASSETS_DIR
+          );
+        } else if (STATIC_DATA_FILES.includes(rel)) {
+          filePath = await resolveLunarHorizonFile(
+            'services/lunar-horizon/data',
+            rel,
+            DATA_DIR
+          );
         }
       }
 
@@ -224,19 +184,9 @@ export function createLunarHorizonMiddleware({ warmup = false } = {}) {
       }
 
       const ext = path.extname(filePath);
-      const isStaticAsset =
-        isStaticDataOrAsset ||
-        filePath.startsWith(ASSETS_DIR) ||
-        ext === '.bin' ||
-        ext === '.packed' ||
-        (ext === '.json' && filePath.startsWith(DATA_DIR));
       res.writeHead(200, {
         'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-        'Cache-Control': isStaticAsset
-          ? 'public, max-age=604800'
-          : ext === '.html' || ext === '.js'
-            ? 'no-cache'
-            : 'public, max-age=3600',
+        'Cache-Control': 'public, max-age=604800',
       });
       fs.createReadStream(filePath).pipe(res);
     } catch (err) {
@@ -261,14 +211,6 @@ export function lunarHorizonPlugin() {
 
     configurePreviewServer(server) {
       server.middlewares.use('/lunar-horizon', async (req, res, next) => {
-        const originalUrl = req.originalUrl || req.url || '/';
-        const parsedOriginal = new URL(originalUrl, 'http://localhost');
-        if (parsedOriginal.pathname === '/lunar-horizon') {
-          res.writeHead(302, { Location: `/lunar-horizon/${parsedOriginal.search}` });
-          res.end();
-          return;
-        }
-
         const url = new URL(req.url || '/', 'http://localhost');
         if (await handleApiRoute(url.pathname, url, res)) {
           return;
@@ -281,10 +223,6 @@ export function lunarHorizonPlugin() {
       const outDir = outputOptions.dir || path.join(PROJECT_ROOT, 'dist');
       const targetDir = path.join(outDir, 'lunar-horizon');
       fs.mkdirSync(targetDir, { recursive: true });
-
-      for (const file of STATIC_CLIENT_FILES) {
-        fs.copyFileSync(path.join(CLIENT_DIR, file), path.join(targetDir, file));
-      }
 
       for (const file of STATIC_ASSET_FILES) {
         const srcPath = await resolveLunarHorizonFile(

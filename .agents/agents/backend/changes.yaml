@@ -9,3 +9,8 @@ changes:
     branch: backend/verify-report-and-trajectory
     status: active
     summary: Non-breaking/non-structural verification and worktree/uninitialized-submodule diagnostics for report esbuild bridge and trajectory LWP runner (T-008)
+  - id: CHG-BE-003
+    class: medium
+    branch: backend/lunar-horizon-api-only
+    status: active
+    summary: Non-breaking/non-structural removal of standalone Lunar Horizon client HTML serving while preserving all /api/lunar-horizon/* and data/asset endpoints (T-016)
