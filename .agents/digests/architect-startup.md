@@ -1,5 +1,5 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/surface-rail-and-main-info-tab` (active)
+- **Prompt Integration Branch:** `prompt/unify-rail-tab-order` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
 - **Unreviewed Cap Status:** Backend `0/3` | Frontend `2/3`
