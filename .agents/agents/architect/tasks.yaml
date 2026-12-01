@@ -152,7 +152,7 @@ tasks:
 
   - id: T-015
     owner: frontend
-    status: ready
+    status: done
     title: Delete independent Surface iframe frontend and rebuild Surface mode natively inside Main UI
     branch: frontend/native-surface-in-main-ui
     targets:
@@ -173,7 +173,7 @@ tasks:
 
   - id: T-016
     owner: backend
-    status: ready
+    status: done
     title: Remove standalone Lunar Horizon client HTML serving and update gateway tests
     branch: backend/lunar-horizon-api-only
     targets:

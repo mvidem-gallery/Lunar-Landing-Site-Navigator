@@ -78,3 +78,17 @@ reviews:
     patch_id: b30d57a30e2f7033b10136789a0dcef11dd1ab79
     verdict: reviewed-ok
     summary: Added Spaceports (Cosmoports) rail tab across Main UI and Surface mode, SpaceportsPanel integrated with GET /api/trajectory/catalog and MissionPanel, and EarthSpaceportViewer 3D Earth globe reusing EarthBuilder (T-014).
+  - change_id: CHG-BE-003
+    role: backend
+    class: medium
+    commit_sha: 8fe0348070acbc7b12c79ec3f9756ac9f6766894
+    patch_id: 9882810deea9ca67c27a693874bcb758c2de934c
+    verdict: reviewed-ok
+    summary: Removed standalone Lunar Horizon client HTML serving while preserving /api/lunar-horizon/* and data/asset endpoints; updated gateway tests (T-016).
+  - change_id: CHG-FE-010
+    role: frontend
+    class: big
+    commit_sha: 3817afec12393511637bdc0621df94080b3dfafd
+    patch_id: a873eaf94034b1e6f9d014599244ff1ac1084db2
+    verdict: reviewed-ok
+    summary: Deleted standalone Surface iframe frontend and rebuilt Surface mode natively inside Main UI via SurfaceViewport, preserving shared left rail, top HUD, TimelineController, and #panel-info integration (T-015).
