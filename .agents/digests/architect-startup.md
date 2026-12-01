@@ -7,7 +7,7 @@
 ## Last Sub-Run Exit Signals
 - `backend`: _no exit.json_
 - `frontend`: _no exit.json_
-- `architect-ops`: _no exit.json_
+- `architect-ops`: **DONE** (task `T-001`) — Consolidated services/ (report, trajectory, lunar-horizon, datatable, moon-3d), updated .gitmodules, .gitignore, vite.config.js, package.json, and scripts/gdrive_upload.mjs, moved docs to docs/, removed unused files, and logged backend path corrections in corrections.yaml.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
 - None
