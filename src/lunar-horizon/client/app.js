@@ -148,6 +148,14 @@ for (const btn of railTabBtns) {
   });
 }
 
+for (const btn of document.querySelectorAll('[data-main-tool]')) {
+  btn.addEventListener('click', () => {
+    const tool = btn.dataset.mainTool;
+    if (!tool || !isEmbeddedInMainUI || !window.parent || window.parent === window) return;
+    window.parent.postMessage({ type: 'lh:open-main-tool', tool }, '*');
+  });
+}
+
 $('left-collapse-btn')?.addEventListener('click', () => {
   setLeftCollapsed(!document.body.classList.contains('left-collapsed'));
 });
