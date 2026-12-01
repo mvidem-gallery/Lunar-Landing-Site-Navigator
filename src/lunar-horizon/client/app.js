@@ -78,10 +78,31 @@ const LEFT_TAB_META = {
 let activeLeftTab = 'missions';
 const railTabBtns = Array.from(document.querySelectorAll('[data-rail-tab]'));
 
+const initQuery = new URLSearchParams(location.search);
 const isEmbeddedInMainUI =
-  new URLSearchParams(location.search).get('embed') === '1' || window.self !== window.top;
+  initQuery.get('embed') === '1' || window.self !== window.top;
 if (isEmbeddedInMainUI) {
   document.body.classList.add('lh-embedded');
+}
+
+function syncHudToParent() {
+  if (!isEmbeddedInMainUI || !window.parent || window.parent === window) return;
+  const points = Array.from(document.querySelectorAll('#quick-point-chips [data-lh-point-key]')).map((el) => ({
+    key: el.dataset.lhPointKey,
+    kind: el.classList.contains('landing') ? 'landing' : el.classList.contains('custom') ? 'custom' : 'waypoint',
+    badge: el.querySelector('.qp-badge')?.textContent || '',
+    name: el.querySelector('.qp-name')?.textContent || '',
+    title: el.getAttribute('title') || '',
+    active: el.classList.contains('active'),
+  }));
+  window.parent.postMessage({
+    type: 'lh:hud-state',
+    missionName: missionWorkspace?.getActiveMission()?.name || $('top-mission-name')?.textContent || '',
+    coordsText: $('coordinates')?.textContent || '',
+    dataBadge: $('dataBadge')?.textContent || '',
+    fovText: $('fovLabel')?.textContent || '',
+    points,
+  }, '*');
 }
 
 function setLeftCollapsed(collapsed) {
@@ -140,7 +161,35 @@ $('bts-meta-btn')?.addEventListener('click', () => {
   setLeftTab('metadata');
 });
 
-setLeftCollapsed(matchMedia('(max-width: 760px)').matches);
+const initialLeftCollapsed =
+  isEmbeddedInMainUI && initQuery.has('leftCollapsed')
+    ? initQuery.get('leftCollapsed') === '1'
+    : matchMedia('(max-width: 760px)').matches;
+setLeftCollapsed(initialLeftCollapsed);
+
+if (isEmbeddedInMainUI) {
+  const hudObserver = new MutationObserver(() => syncHudToParent());
+  for (const id of ['quick-point-chips', 'coordinates', 'dataBadge', 'fovLabel', 'top-mission-name']) {
+    const el = $(id);
+    if (el) {
+      hudObserver.observe(el, { childList: true, subtree: true, characterData: true });
+    }
+  }
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'lh:select-point' && msg.key) {
+      missionWorkspace?.selectPoint(msg.key);
+    } else if (msg.type === 'lh:open-missions') {
+      setLeftTab('missions');
+      missionWorkspace?.openList();
+    } else if (msg.type === 'lh:set-left-collapsed') {
+      setLeftCollapsed(Boolean(msg.collapsed));
+    }
+  });
+  requestAnimationFrame(syncHudToParent);
+}
 
 function bindCollapsible(btnId, bodyId, expandLabel, collapseLabel) {
   const btn = $(btnId);
