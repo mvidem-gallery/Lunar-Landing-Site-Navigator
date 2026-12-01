@@ -7,7 +7,7 @@
 ## Last Sub-Run Exit Signals
 - `backend`: **DONE** (task `T-002`) — Built unified Node.js API gateway (server/index.mjs) and service modules (server/services/assets, lunar-horizon, trajectory, report, datatable), integrated with vite.config.js via createGatewayVitePlugins(), defined OpenAPI 3.0.3 contract at .agents/contracts/openapi.yaml, resolved COR-OPS-001..005 service paths with thin legacy re-exports, and verified 9/9 gateway tests plus Vite production build.
 - `frontend`: **DONE** (task `T-007`) — Fixed Surface HUD overlap in embedded lunar-horizon (compact/scrollable right-toolbar, wrapping bottom-top-row, offset webgl-notice, responsive left-dock auto-collapse, cache-busted client assets) and made main UI top-floating-bar header width responsive across left-collapsed and narrow viewports; verified npm run build.
-- `architect-ops`: **DONE** (task `T-001`) — Consolidated services/ (report, trajectory, lunar-horizon, datatable, moon-3d), updated .gitmodules, .gitignore, vite.config.js, package.json, and scripts/gdrive_upload.mjs, moved docs to docs/, removed unused files, and logged backend path corrections in corrections.yaml.
+- `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
 - `T-006` (`architect-ops`, **ready**): Initialize report & trajectory git submodules and build launch-window-prediction release binary
