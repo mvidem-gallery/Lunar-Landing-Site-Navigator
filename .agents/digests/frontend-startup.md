@@ -1,7 +1,7 @@
 # Frontend Startup Digest
 - **approved_contract_sha:** `null` (sync `.agents/packages/api-client/` to this SHA)
 - **latest_codegen_sha:** `null`
-- **Unreviewed Changes:** `0/3` (4th forces `AWAITING_REVIEW`)
+- **Unreviewed Changes:** `1/3` (4th forces `AWAITING_REVIEW`)
 
 ## Assigned Tasks
 - `T-009` [ready] (`frontend/fix-timeline-resize-and-labels`): Fix timeline canvas stretching on dock/tab resize and prevent tick label collisions
