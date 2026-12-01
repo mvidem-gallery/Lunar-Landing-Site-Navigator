@@ -1,5 +1,5 @@
 {
-  "status": "AWAITING_REVIEW",
-  "summary": "Removed Point mode and integrated Surface mode directly inside the main UI across constants, sceneManager, uiController, missionPanel, surfaceContextMenu, lunarHorizonModal, lunar-horizon/client, shell, index.html, and style.css (CHG-FE-002, awaiting Architect review).",
-  "task_id": "T-004"
+  "status": "DONE",
+  "summary": "Removed surface loading window, fixed mode-switch layout bugs (activeSurface reset on exit, ai-tab-active width scoping, left-collapsed sync), and integrated surface quick-point & telemetry HUD into main UI top-floating-bar.",
+  "task_id": "T-005"
 }
