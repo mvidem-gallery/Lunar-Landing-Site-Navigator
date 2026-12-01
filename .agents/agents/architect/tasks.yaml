@@ -183,3 +183,19 @@ tasks:
     acceptance:
       - "Update `server/services/lunar-horizon/middleware.mjs` to remove `STATIC_CLIENT_FILES` and `client/index.html` serving while preserving `/api/lunar-horizon/*` (`ephemeris`, `terrain-detail`, `imagery`) and data/asset endpoints (`/lunar-horizon/global-dem.bin`, `/lunar-horizon/terrain.packed`, `/lunar-horizon/far.packed`, `/lunar-horizon/earth-blue-marble.webp`, `/lunar-horizon/stars-hyg.bin`)."
       - "Update `server/gateway.test.mjs` to test `/lunar-horizon/stars-hyg.bin` or `/api/lunar-horizon/ephemeris` instead of `index.html`, and verify `node --test server/gateway.test.mjs` passes."
+
+  - id: T-017
+    owner: frontend
+    status: ready
+    title: Match Surface mode mission controls and collapsible right toolbar placement in Main UI
+    branch: frontend/surface-mission-controls-placement
+    targets:
+      - src/scene/surfaceViewport.js
+      - src/style.css
+      - src/main.js
+      - src/interaction/missionPanel.js
+    depends_on: []
+    acceptance:
+      - "Add a collapsible header arrow button (matching `#right-toolbar-collapse-btn`) to `.surface-viewport-toolbar` in `src/scene/surfaceViewport.js` and `src/style.css` so the 4-row Surface toolbar (`Compass`, `LND/SUN/EARTH/N`, `RELIEF/IMG/WIRE/×3/EL°`, `ALT/NADIR/RST`) collapses/expands cleanly just like before."
+      - "When entering `VIEW_MODES.SURFACE` in `src/main.js`, automatically switch `missionPanel.setDetailTab('surface')` (if an active mission exists) so the Missions drawer opens directly on Surface points & mission controls instead of defaulting to `FLIGHT`."
+      - "In `src/interaction/missionPanel.js` `SURFACE` subtab, include a quick 'SURFACE SIM PARAMETERS' button (when in Surface mode) that switches to `surface-params` (`#panel-surface-params`), and verify `npm run build` succeeds."
