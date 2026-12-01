@@ -74,3 +74,8 @@ changes:
     branch: frontend/optimize-moon-polar-performance
     status: active
     summary: Prune EQ quadtree subdivision beyond z=3 under opaque polar caps (|lat|>=77.5 deg) and optimize MoonPolarCap compositing with 64-entry ImageBitmap LRU cache, 1024px detail canvas, throttled detail requests, and reduced segment/anisotropy overhead (non-breaking, non-structural performance optimization for T-021)
+  - id: CHG-FE-016
+    class: big
+    branch: frontend/revert-moon-polar-caps
+    status: active
+    summary: Remove MoonPolarCap polar surface changes (T-020/T-021) and restore quadtreeTileManager.js and imagery.js to pre-T-020 state (T-022)
