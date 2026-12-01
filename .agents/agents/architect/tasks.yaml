@@ -109,3 +109,19 @@ tasks:
       - "Keep the shared top `.rail-group` button order identical across Main UI (`index.html`) and Surface (`src/lunar-horizon/client/index.html`): Missions (`missions`), Landing Sites (`sites`), Layers (`layers`), Info (`info` / `metadata`), AI Report (`ai`), and Dashboard (`dashboard`)."
       - "Move Surface-specific custom tabs (such as `data-rail-tab='params'` / Simulation Parameters) to the bottom `.rail-group` of `#left-rail` in `src/lunar-horizon/client/index.html` (above `#about` and `#left-collapse-btn`), removing the mid-list `.rail-divider`."
       - "Verify `npm run build` succeeds with zero errors."
+
+  - id: T-013
+    owner: frontend
+    status: done
+    title: Extend Main UI Info tab (#panel-info) with 3D Moon viewport and Trajectory flight telemetry
+    branch: frontend/main-info-3d-moon-trajectory
+    targets:
+      - index.html
+      - src/style.css
+      - src/interaction/uiController.js
+      - src/main.js
+    depends_on: []
+    acceptance:
+      - "In `index.html` `#panel-info` and `src/style.css`, add a 3D Moon & Viewport card (View Mode `LUNAR_VIEW`/`CISLUNAR_VIEW`, active Base Map Layer & LOD, Camera/Orbit Altitude, Ground Resolution, and active overlays: Solar Lighting, Earth Disk, Heatmap) and a Trajectory & Flight card (Spaceport, Rocket & Spacecraft, Transfer Type, Launch & Landing UTC, Transit Duration, Total ΔV, and live Flight Phase / Elapsed Time / Earth–Moon Distance)."
+      - "In `src/interaction/uiController.js` and `src/main.js`, populate and live-update these fields from `updateInfoPanelMission(mission)`, `updateSolarInfo(...)`, `onPhysicalStateChange(...)`, view mode changes, and layer/overlay changes without duplicating existing telemetry logic."
+      - "Verify `npm run build` succeeds with zero errors."

@@ -1,4 +1,4 @@
 {
   "status": "DONE",
-  "summary": "Unified shared rail tab order across Main UI and Surface mode and moved Surface Simulation Parameters tab to bottom rail group (T-012)."
+  "summary": "Reviewed CHG-FE-004/005/007/008 and merged T-013 (3D Moon & Trajectory telemetry in Main UI #panel-info) into dev."
 }
