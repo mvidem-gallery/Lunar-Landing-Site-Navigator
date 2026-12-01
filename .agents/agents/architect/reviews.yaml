@@ -1,0 +1,31 @@
+approved_contract_sha: null
+latest_codegen_sha: null
+reviews:
+  - change_id: CHG-BE-001
+    role: backend
+    class: big
+    commit_sha: 285fc57e46aa006e5753b09e2203c58c0f26890e
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Unified Node.js API gateway (server/) and OpenAPI contract already merged into main/dev.
+  - change_id: CHG-FE-001
+    role: frontend
+    class: big
+    commit_sha: f8fe743e126a607f3dc9b97cd430dd9597e5d53f
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Unified UI shell (src/shell/) and API client (src/api/) already merged into main/dev.
+  - change_id: CHG-FE-002
+    role: frontend
+    class: big
+    commit_sha: 10e6d7dea2cec0158b9f82a47c7286b8aebc1eab
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Direct Surface mode integration already merged into main/dev.
+  - change_id: CHG-FE-003
+    role: frontend
+    class: big
+    commit_sha: fd5cba799217babfe6784a8affdd15f9fc2f582d
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Surface HUD integration and mode-switch layout fixes already merged into main/dev.
