@@ -69,3 +69,8 @@ changes:
     branch: frontend/fix-moon-polar-surface-maps
     status: active
     summary: Add Polar Stereographic North/South LRO WAC cap meshes with planar UVs, z2->z5 detail compositing, sharedUniforms integration, and 74-77 deg alpha feathering in QuadtreeTileManager (T-020)
+  - id: CHG-FE-015
+    class: medium
+    branch: frontend/optimize-moon-polar-performance
+    status: active
+    summary: Prune EQ quadtree subdivision beyond z=3 under opaque polar caps (|lat|>=77.5 deg) and optimize MoonPolarCap compositing with 64-entry ImageBitmap LRU cache, 1024px detail canvas, throttled detail requests, and reduced segment/anisotropy overhead (non-breaking, non-structural performance optimization for T-021)
