@@ -1,5 +1,5 @@
 {
   "status": "AWAITING_REVIEW",
-  "task_id": "T-013",
-  "summary": "Extended Main UI #panel-info with 3D Moon & Viewport and Trajectory & Flight telemetry cards wired to existing UIController and main.js hooks; npm run build passed. Exiting with AWAITING_REVIEW due to 4 unreviewed changes (CHG-FE-004, CHG-FE-005, CHG-FE-007, CHG-FE-008)."
+  "summary": "Implemented Spaceports (Cosmoports) rail tab, SpaceportsPanel with GET /api/trajectory/catalog integration, and EarthSpaceportViewer 3D Earth globe with bidirectional selection and MissionPanel trajectory recalculation (CHG-FE-009, npm run build passed).",
+  "task_id": "T-014"
 }

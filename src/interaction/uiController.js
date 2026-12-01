@@ -15,6 +15,7 @@ import {
 const TAB_TITLES = {
   missions: { title: 'Mission', badge: 'MISSION' },
   sites: { title: 'Landing Sites', badge: 'CATALOG' },
+  spaceports: { title: 'Spaceports', badge: 'LAUNCH SITES' },
   layers: { title: 'Map Layers', badge: 'LAYERS' },
   info: { title: 'Telemetry & Info', badge: 'METADATA' },
   ai: { title: 'Report', badge: 'DSS' },
@@ -42,6 +43,7 @@ export class UIController {
     this.tabPanes = {
       missions: document.getElementById('tab-missions'),
       sites: document.getElementById('tab-sites'),
+      spaceports: document.getElementById('panel-spaceports'),
       layers: document.getElementById('tab-layers'),
       info: document.getElementById('panel-info'),
       ai: document.getElementById('tab-ai'),
@@ -552,6 +554,7 @@ export class UIController {
       this.reportCloseBtn.setAttribute('aria-hidden', isAi ? 'false' : 'true');
     }
     document.body.classList.toggle('ai-tab-active', tabName === 'ai' && !this._isLeftCollapsed);
+    document.body.classList.toggle('spaceports-tab-active', tabName === 'spaceports');
     this.leftTabChangeCallback?.(this._activeLeftTab, { collapsed: this._isLeftCollapsed });
   }
 
@@ -577,6 +580,10 @@ export class UIController {
     document.body.classList.toggle(
       'ai-tab-active',
       this._activeLeftTab === 'ai' && !this._isLeftCollapsed
+    );
+    document.body.classList.toggle(
+      'spaceports-tab-active',
+      this._activeLeftTab === 'spaceports'
     );
     window.dispatchEvent(new Event('resize'));
     this.leftTabChangeCallback?.(this._activeLeftTab, { collapsed: this._isLeftCollapsed });
