@@ -1,4 +1,4 @@
 {
   "status": "DONE",
-  "summary": "Reviewed and merged CHG-FE-006 (T-011): added Main UI tool buttons (AI Report, Sites, Layers, Dashboard) to embedded Surface rail and added Info & Telemetry tab (#panel-info) to Main UI."
+  "summary": "Unified shared rail tab order across Main UI and Surface mode and moved Surface Simulation Parameters tab to bottom rail group (T-012)."
 }
