@@ -1,10 +1,6 @@
 import { defineConfig } from 'vite';
 import { PROXY_CONFIG } from './src/config/constants.js';
-import { gdriveAssetsPlugin } from './src/gdrive/vitePlugin.mjs';
-import { lunarHorizonPlugin } from './src/lunar-horizon/vitePlugin.mjs';
-import { trajectoryServicePlugin } from './src/trajectory/vitePlugin.mjs';
-import { reportServicePlugin } from './src/report/vitePlugin.mjs';
-import { datatablePlugin } from './src/datatable/vitePlugin.mjs';
+import { createGatewayVitePlugins } from './server/index.mjs';
 
 const sharedProxy = {
   [PROXY_CONFIG.OPM_TILES_PATH]: {
@@ -25,13 +21,7 @@ const sharedProxy = {
 
 export default defineConfig({
   base: process.env.VITE_BASE || './',
-  plugins: [
-    gdriveAssetsPlugin(),
-    lunarHorizonPlugin(),
-    trajectoryServicePlugin(),
-    reportServicePlugin(),
-    datatablePlugin(),
-  ],
+  plugins: createGatewayVitePlugins(),
   build: {
     copyPublicDir: process.env.GDRIVE_PREFER_LOCAL === '1',
   },
