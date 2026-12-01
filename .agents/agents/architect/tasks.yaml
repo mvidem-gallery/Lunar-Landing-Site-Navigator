@@ -125,3 +125,27 @@ tasks:
       - "In `index.html` `#panel-info` and `src/style.css`, add a 3D Moon & Viewport card (View Mode `LUNAR_VIEW`/`CISLUNAR_VIEW`, active Base Map Layer & LOD, Camera/Orbit Altitude, Ground Resolution, and active overlays: Solar Lighting, Earth Disk, Heatmap) and a Trajectory & Flight card (Spaceport, Rocket & Spacecraft, Transfer Type, Launch & Landing UTC, Transit Duration, Total ΔV, and live Flight Phase / Elapsed Time / Earth–Moon Distance)."
       - "In `src/interaction/uiController.js` and `src/main.js`, populate and live-update these fields from `updateInfoPanelMission(mission)`, `updateSolarInfo(...)`, `onPhysicalStateChange(...)`, view mode changes, and layer/overlay changes without duplicating existing telemetry logic."
       - "Verify `npm run build` succeeds with zero errors."
+
+  - id: T-014
+    owner: frontend
+    status: done
+    title: Add Spaceports (Cosmoports) tab with Trajectory API integration and interactive 3D Earth globe
+    branch: frontend/spaceports-3d-earth-tab
+    targets:
+      - index.html
+      - src/style.css
+      - src/main.js
+      - src/interaction/uiController.js
+      - src/interaction/missionPanel.js
+      - src/interaction/spaceportsPanel.js
+      - src/interaction/spaceportsPanel.css
+      - src/scene/earthSpaceportViewer.js
+      - src/lunar-horizon/client/index.html
+      - src/core/earthBuilder.js
+      - src/api/trajectory.js
+    depends_on: []
+    acceptance:
+      - "Add a `Spaceports` (`data-rail-tab='spaceports'`) rail button in the exact same shared order (`missions`, `sites`, `spaceports`, `layers`, `info`, `ai`, `dashboard`) in both `index.html` and `src/lunar-horizon/client/index.html`, wired via `lh:open-main-tool` in `src/main.js`."
+      - "Create `src/interaction/spaceportsPanel.js` (and `spaceportsPanel.css`) mounted in `#panel-spaceports`, fetching live cosmoports & rockets from `getTrajectoryCatalog()` (`GET /api/trajectory/catalog`), supporting search/country filter, `Auto (Compare All)`, cosmoport metadata (pads, lat/lon, azimuth/inclination limits, compatible rockets), and 'Use for Mission' / 'Apply & Recalculate Trajectory' actions integrated with `missionPanel`."
+      - "Create `src/scene/earthSpaceportViewer.js` reusing `EarthBuilder.build()` (`src/core/earthBuilder.js`) + Three.js `OrbitControls` in `#spaceports-earth-viewport` (to the right of the left dock when `spaceports` tab is active), plotting every cosmoport on the 3D Earth surface at `(lat_deg, lon_deg)` aligned with Earth UV mapping, with bidirectional click-to-select and camera fly-to sync."
+      - "Pause/cleanup animation loop when switching away from `spaceports` tab; match SpaceX Flight-Deck design tokens (`--hud-bg`, `--hud-border`, `--sx-blue`, `--font-sans`, `--font-mono`, `tabular-nums`) and verify `npm run build` succeeds."

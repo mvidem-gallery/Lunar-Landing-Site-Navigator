@@ -16,6 +16,8 @@ import { LandingSitesMenu } from './interaction/landingSitesMenu.js';
 import { MissionPanel } from './interaction/missionPanel.js';
 import { TimelineController } from './interaction/timelineController.js';
 import { AIReportPanel } from './interaction/aiReportPanel.js';
+import { SpaceportsPanel } from './interaction/spaceportsPanel.js';
+import { EarthSpaceportViewer } from './scene/earthSpaceportViewer.js';
 import { LunarHorizonModal } from './lunar-horizon/lunarHorizonModal.js';
 import { DashboardModal } from './datatable/dashboardModal.js';
 import { getTrajectoryJobResult as fetchTrajectoryJobResult } from './api/index.js';
@@ -215,6 +217,7 @@ async function bootstrap() {
     let lastGlobeViewMode = VIEW_MODES.LUNAR;
 
     function openSurfaceMode(targetData = null) {
+      earthSpaceportViewer?.deactivate();
       const active = missionPanel?.getActiveMission?.();
       const resolved = targetData || (() => {
         const target = resolveDefaultSurfaceTarget();
@@ -374,7 +377,12 @@ async function bootstrap() {
         const tool = event.data.tool;
         if (tool === 'dashboard') {
           openMissionDashboard();
-        } else if (tool === 'sites' || tool === 'layers' || tool === 'ai') {
+        } else if (
+          tool === 'sites' ||
+          tool === 'spaceports' ||
+          tool === 'layers' ||
+          tool === 'ai'
+        ) {
           lastGlobeViewMode = VIEW_MODES.LUNAR;
           lunarHorizonModal.close();
           if (sceneManager.viewMode !== VIEW_MODES.LUNAR) {
@@ -410,6 +418,9 @@ async function bootstrap() {
 
     let missionPanel = null;
     let aiReportPanel = null;
+    let spaceportsPanel = null;
+    let earthSpaceportViewer = null;
+    let cachedSpaceports = [];
 
     function resolveDefaultSurfaceTarget() {
       const active = missionPanel?.getActiveMission?.();
@@ -691,6 +702,10 @@ async function bootstrap() {
         aiReportPanel?.onMissionChanged({
           isTabOpen: uiController.getActiveLeftTab() === 'ai' && !uiController.isLeftCollapsed(),
         });
+        spaceportsPanel?.syncActiveMission?.();
+        earthSpaceportViewer?.setActiveMissionSpaceport?.(
+          missionPanel?.getActiveSpaceportId?.() || null
+        );
       },
       onLoadMissionTrajectory: (mission, opts) => applyMissionTrajectory(mission, { ...opts, forceReload: true }),
       onSetTrajectoryVisible: (visible) => {
@@ -750,9 +765,65 @@ async function bootstrap() {
       },
     });
 
+    function ensureEarthSpaceportViewer() {
+      if (earthSpaceportViewer) return earthSpaceportViewer;
+      const earthContainer = document.getElementById('spaceports-earth-viewport');
+      if (!earthContainer) return null;
+      earthSpaceportViewer = new EarthSpaceportViewer({
+        container: earthContainer,
+        onSelectSpaceport: (spaceportId) => {
+          spaceportsPanel?.selectSpaceport(spaceportId, { scrollIntoView: true });
+        },
+      });
+      if (cachedSpaceports.length) {
+        earthSpaceportViewer.setSpaceports(cachedSpaceports);
+      }
+      earthSpaceportViewer.setActiveMissionSpaceport(
+        missionPanel?.getActiveSpaceportId?.() || null
+      );
+      return earthSpaceportViewer;
+    }
+
+    spaceportsPanel = new SpaceportsPanel({
+      container: document.getElementById('spaceports-panel-slot'),
+      getActiveMission: () => missionPanel?.getActiveMission(),
+      getActiveSpaceportId: () => missionPanel?.getActiveSpaceportId?.() || null,
+      onCatalogLoaded: (spaceports) => {
+        cachedSpaceports = Array.isArray(spaceports) ? spaceports : [];
+        earthSpaceportViewer?.setSpaceports(cachedSpaceports);
+        earthSpaceportViewer?.setActiveMissionSpaceport(
+          missionPanel?.getActiveSpaceportId?.() || null
+        );
+      },
+      onSelectSpaceport: (sp) => {
+        const viewer = ensureEarthSpaceportViewer();
+        if (sp?.id) {
+          viewer?.selectSpaceport(sp.id, { flyTo: true });
+        } else {
+          viewer?.selectSpaceport(null, { flyTo: false });
+        }
+      },
+      onUseForMission: (spaceportId) =>
+        missionPanel?.setActiveSpaceport(spaceportId, { recalculate: false }),
+      onApplyAndRecalculate: (spaceportId) => {
+        const res = missionPanel?.setActiveSpaceport(spaceportId, { recalculate: true });
+        if (res?.recalculated) {
+          uiController.setLeftTab('missions');
+        }
+        return res;
+      },
+    });
+
     uiController.onLeftTabChange((tabName, { collapsed }) => {
       if (!collapsed && tabName === 'ai') {
         aiReportPanel?.onTabActivated();
+      }
+      if (tabName === 'spaceports' && !lunarHorizonModal.isOpen) {
+        const viewer = ensureEarthSpaceportViewer();
+        viewer?.activate();
+        spaceportsPanel?.onTabActivated();
+      } else {
+        earthSpaceportViewer?.deactivate();
       }
     });
 
