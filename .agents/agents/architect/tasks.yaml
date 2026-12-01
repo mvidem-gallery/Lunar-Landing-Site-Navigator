@@ -49,7 +49,7 @@ tasks:
 
   - id: T-009
     owner: frontend
-    status: ready
+    status: done
     title: Fix timeline canvas stretching on dock/tab resize and prevent tick label collisions
     branch: frontend/fix-timeline-resize-and-labels
     targets:
