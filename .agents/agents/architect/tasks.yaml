@@ -202,7 +202,7 @@ tasks:
 
   - id: T-018
     owner: frontend
-    status: ready
+    status: done
     title: Upgrade Earth 3D model quality across Trajectory (Cislunar) and Cosmoport (Spaceports) modes
     branch: frontend/upgrade-earth-model-quality
     targets:
