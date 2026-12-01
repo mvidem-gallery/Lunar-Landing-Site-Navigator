@@ -63,7 +63,7 @@ tasks:
 
   - id: T-010
     owner: frontend
-    status: ready
+    status: done
     title: Redesign AI Report panel to match the SpaceX Flight-Deck design system
     branch: frontend/redesign-ai-report
     targets:
