@@ -186,7 +186,7 @@ tasks:
 
   - id: T-017
     owner: frontend
-    status: ready
+    status: done
     title: Match Surface mode mission controls and collapsible right toolbar placement in Main UI
     branch: frontend/surface-mission-controls-placement
     targets:
