@@ -1,5 +1,5 @@
 {
   "status": "DONE",
-  "summary": "Verified report esbuild bridge and trajectory LWP runner against initialized submodules, added worktree/uninitialized-submodule diagnostics and gateway tests (12/12 passing).",
-  "task_id": "T-008"
+  "summary": "Removed standalone Lunar Horizon client HTML/static file serving from server/services/lunar-horizon/middleware.mjs while preserving /api/lunar-horizon/* and data/asset endpoints; updated server/gateway.test.mjs and verified all 12 tests pass and npm run build succeeds.",
+  "task_id": "T-016"
 }
