@@ -1,4 +1,4 @@
 {
   "status": "DONE",
-  "summary": "Upgraded Earth 3D model quality across Trajectory (Cislunar) and Cosmoport (Spaceports) modes (T-018) and merged into dev."
+  "summary": "Reviewed and merged CHG-FE-014 (T-020): Polar Stereographic North/South LRO WAC caps for 3D Moon poles."
 }

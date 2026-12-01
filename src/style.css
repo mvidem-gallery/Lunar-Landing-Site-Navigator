@@ -1250,11 +1250,11 @@ body.surface-mode #canvas-container {
   position: fixed;
   top: 12px;
   right: 12px;
-  z-index: 16;
+  z-index: 22;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   pointer-events: none;
   transition: right 0.2s ease;
 }
@@ -1268,84 +1268,363 @@ body.right-drawer-open .surface-viewport-toolbar {
 }
 
 .surface-toolbar-body {
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
 }
 
 .surface-toolbar-body.collapsed {
   display: none;
 }
 
-.surface-compass-pill,
-.surface-tool-row,
-.surface-lift-row {
+.compass-heading-pill {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--sx-blue-text);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-radius: var(--radius-xs);
+  padding: 2px 5px;
+  white-space: nowrap;
+}
+
+.right-tool-text {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* Surface Bottom-Dock: Loading Pills, CAM LIFT & SUN/EARTH Timeline */
+.surface-loading-pills,
+.surface-cam-lift-widget,
+#surface-timeline-mount {
+  display: none;
+}
+
+body.surface-mode #timeline-mount {
+  display: none !important;
+}
+
+body.surface-mode #scale-bar-container {
+  display: none;
+}
+
+body.surface-mode #surface-timeline-mount {
+  display: block;
+}
+
+body.surface-mode.timeline-collapsed #surface-timeline-mount {
+  display: none;
+}
+
+body.surface-mode .surface-loading-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 4px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.surface-loading-pills .loading-row {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
+  gap: 6px;
+  padding: 3px 8px;
   border-radius: var(--radius-xs);
   background: var(--hud-bg);
   border: 1px solid var(--hud-border);
   backdrop-filter: blur(10px);
-}
-
-.surface-compass-pill {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--text-primary);
-  padding: 5px 9px;
-  font-variant-numeric: tabular-nums;
+  font-size: 9px;
+  color: var(--text-secondary);
 }
 
-.surface-tool-btn {
+.surface-loading-pills .loading-row[hidden] {
+  display: none;
+}
+
+.surface-loading-pills progress {
+  width: 72px;
+  height: 4px;
+  accent-color: var(--sx-blue);
+}
+
+body.surface-mode .surface-cam-lift-widget {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 158px;
+  pointer-events: auto;
+  margin-left: auto;
+  margin-bottom: 5px;
+  background: var(--hud-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--hud-border);
+  border-radius: var(--radius-xs);
+  padding: 5px 9px;
+}
+
+.camera-lift-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.camera-lift-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--sx-blue-text);
+}
+
+.surface-cam-lift-widget input[type='range'] {
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--sx-blue);
+  cursor: pointer;
+}
+
+.surface-cam-lift-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.surface-lift-mini-btn {
+  flex: 1 1 0;
   appearance: none;
-  padding: 4px 7px;
+  padding: 2px 5px;
   border-radius: var(--radius-xs);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--hud-border);
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 600;
   letter-spacing: 0.05em;
   cursor: pointer;
   transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
-.surface-tool-btn:hover {
+.surface-lift-mini-btn:hover {
   background: var(--hud-hover);
   border-color: var(--hud-border-strong);
   color: var(--text-primary);
 }
 
-.surface-tool-btn.active {
-  background: var(--sx-blue-soft);
-  border-color: var(--sx-blue);
-  color: #ffffff;
+.surface-scene-console {
+  pointer-events: auto;
+  background: rgba(6, 9, 13, 0.62);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--hud-border);
+  user-select: none;
 }
 
-.surface-lift-label,
-.surface-lift-value {
+.surface-timeline-bar {
+  min-height: 68px;
+  display: flex;
+  align-items: stretch;
+}
+
+.surface-timeline-controls-box {
+  width: 226px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-right: 1px solid var(--hud-border);
+  background: rgba(9, 12, 18, 0.46);
+}
+
+.surface-timeline-transport-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.surface-timeline-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tl-duration-pill {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--sx-blue-text);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  white-space: nowrap;
+}
+
+.surface-timeline-date-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.timeline-utc-readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.surface-timeline-track-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+}
+
+.timeline-scrubber-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.timeline-scrubber-row input[type='range'] {
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--sx-blue);
+  cursor: pointer;
+}
+
+.timeline-scrubber-row input[type='range']:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.time-bound {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 9.5px;
   color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.surface-lift-value {
-  min-width: 46px;
+.timeline-tracks {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 92px;
+  grid-template-rows: 9px 9px;
+  align-items: center;
+  gap: 4px 8px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  font-size: 9.5px;
+}
+
+.track-name {
+  grid-column: 1;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 8.5px;
+}
+
+.track-name.sun-track {
+  color: var(--sx-warn);
+}
+
+.track-name.earth-track {
+  color: var(--sx-blue-text);
+}
+
+.track-bar {
+  grid-column: 2;
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.track-total {
+  grid-column: 3;
   text-align: right;
-  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  font-size: 9px;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
-.surface-lift-slider {
-  width: 84px;
-  accent-color: var(--sx-blue);
+.track-marker-area {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: relative;
+  height: 100%;
+  pointer-events: none;
+}
+
+.surface-track-time-marker {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #ffffff;
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), 0 0 8px rgba(0, 149, 255, 0.85);
+}
+
+.surface-track-time-marker::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translate(-50%, -35%);
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #ffffff;
+}
+
+@media (max-width: 680px) {
+  .surface-timeline-bar {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .surface-timeline-controls-box {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--hud-border);
+    padding: 5px 8px;
+    gap: 4px;
+  }
+
+  .surface-timeline-track-area {
+    padding: 6px 8px;
+  }
+
+  .timeline-tracks {
+    grid-template-columns: 34px minmax(0, 1fr) 74px;
+  }
 }
 
 .surface-webgl-notice {

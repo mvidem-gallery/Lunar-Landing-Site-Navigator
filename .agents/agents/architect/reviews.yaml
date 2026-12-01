@@ -92,3 +92,31 @@ reviews:
     patch_id: a873eaf94034b1e6f9d014599244ff1ac1084db2
     verdict: reviewed-ok
     summary: Deleted standalone Surface iframe frontend and rebuilt Surface mode natively inside Main UI via SurfaceViewport, preserving shared left rail, top HUD, TimelineController, and #panel-info integration (T-015).
+  - change_id: CHG-FE-011
+    role: frontend
+    class: medium
+    commit_sha: 50d86597cf5c7908a174862e1da83db3afba6b82
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Surface right toolbar collapse button and auto-select Surface subtab in MissionPanel (T-017).
+  - change_id: CHG-FE-012
+    role: frontend
+    class: medium
+    commit_sha: 1b08ce318c7337830157468df48b85bebf5c5d0e
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Earth 3D model tessellation, texture caching/anisotropy, shader & starfield quality upgrade (T-018).
+  - change_id: CHG-FE-013
+    role: frontend
+    class: big
+    commit_sha: d280aa413fbbcd2d81c70e2ac59a161a857e944d
+    patch_id: fee469077370aea46778459a404e6383e65ece6b
+    verdict: reviewed-ok
+    summary: Restored vertical Surface right-toolbar (#right-toolbar layout), bottom-dock CAM LIFT & loading pills, and Surface SUN/EARTH visibility timeline (#surface-timeline-mount) wired to SurfaceViewport (T-019).
+  - change_id: CHG-FE-014
+    role: frontend
+    class: big
+    commit_sha: badc4e03eda3e0a40f2ccae9ac838fbda39cf410
+    patch_id: 29b46e1c1ac75e7cc33d650535642ca0ceaac6fc
+    verdict: reviewed-ok
+    summary: Implemented Polar Stereographic North/South LRO WAC caps (src/core/moonPolarCap.js) integrated into QuadtreeTileManager using projection helpers from src/lunar-horizon/imagery.js with z=2 base, z=5 close-up detail, sharedUniforms lighting/grid/heatmap, and 74-77 deg radial alpha feathering (T-020).

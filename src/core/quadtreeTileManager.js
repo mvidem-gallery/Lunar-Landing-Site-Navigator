@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { MOON_CONFIG, MAP_LAYERS, LOD_CONFIG, VIEW_MODES } from '../config/constants.js';
 import { TileCache } from './tileCache.js';
+import { MoonPolarCapManager, POLAR_CAP_SURFACE_OFFSET } from './moonPolarCap.js';
 
 const OVERLAY_RADIUS_STEP = 0.00000015;
 
@@ -215,6 +216,7 @@ export class QuadtreeTileManager {
     this._localCamPos = new THREE.Vector3();
 
     this.initRoots();
+    this.polarCaps = new MoonPolarCapManager(this, this.group);
   }
 
   setViewMode(mode) {
@@ -437,22 +439,33 @@ export class QuadtreeTileManager {
       }
     }
 
-    return found ? maxOffset : (this.maxVisibleSurfaceOffset || 0);
+    const polarOffset = this.polarCaps ? this.polarCaps.getSurfaceOffsetForBounds(minLat, maxLat) : 0;
+    const baseOffset = found ? maxOffset : (this.maxVisibleSurfaceOffset || 0);
+    return Math.max(baseOffset, polarOffset);
   }
 
-  createTileMaterial(texture, isOverlay = false, zoomLevel = 2, isTransparent = false, bounds = null) {
+  createTileMaterial(
+    texture,
+    isOverlay = false,
+    zoomLevel = 2,
+    isTransparent = false,
+    bounds = null,
+    options = {}
+  ) {
+    const polarFeather = Boolean(options && options.polarFeather);
     const material = new THREE.MeshStandardMaterial({
       map: texture,
       bumpMap: texture,
       bumpScale: MOON_CONFIG.BUMP_SCALE * (isOverlay ? 0.25 : 0.4),
       roughness: 0.95,
       metalness: 0.0,
-      transparent: isTransparent,
-      depthWrite: !isTransparent,
-      polygonOffset: isOverlay,
-      polygonOffsetFactor: isOverlay ? -1 : 0,
-      polygonOffsetUnits: isOverlay ? -zoomLevel : 0,
+      transparent: isTransparent || polarFeather,
+      depthWrite: !(isTransparent || polarFeather),
+      polygonOffset: isOverlay || polarFeather,
+      polygonOffsetFactor: polarFeather ? -2 : (isOverlay ? -1 : 0),
+      polygonOffsetUnits: polarFeather ? -2 : (isOverlay ? -zoomLevel : 0),
     });
+    material.customProgramCacheKey = () => (polarFeather ? 'lunar-tile-polar-cap' : 'lunar-tile-eq');
 
     const lonStart = bounds ? bounds.lonStart : -180;
     const lonEnd = bounds ? bounds.lonEnd : 180;
@@ -462,7 +475,7 @@ export class QuadtreeTileManager {
     const subStepDeg = this.sharedUniforms.uGridSubStepDeg?.value ?? 5.0;
 
     const tileUniforms = {
-      uUseUvGrid: { value: zoomLevel >= 6 },
+      uUseUvGrid: { value: !polarFeather && zoomLevel >= 6 },
       uTileStart: { value: new THREE.Vector2(lonStart, latStart) },
       uTileSpan: { value: new THREE.Vector2(lonEnd - lonStart, latEnd - latStart) },
       uTileGridRem: {
@@ -596,6 +609,12 @@ export class QuadtreeTileManager {
            if (detailWeight > 0.01) {
              float micro = lunarMicroDetail(normalize(vLocalSpherePos));
              diffuseColor.rgb *= (1.0 + micro * 0.28 * detailWeight);
+           }${
+             polarFeather
+               ? `
+           float absLatDeg = abs(degrees(asin(clamp(normalize(vLocalSpherePos).y, -1.0, 1.0))));
+           diffuseColor.a *= smoothstep(74.0, 77.0, absLatDeg);`
+               : ''
            }`
         )
         .replace(
@@ -832,6 +851,24 @@ export class QuadtreeTileManager {
       traverse(root);
     }
 
+    if (this.polarCaps) {
+      this.polarCaps.update(this._camDir, camDist, horizonCos, this._frustum, highLodBlocked);
+      if (this.polarCaps.north.mesh?.visible || this.polarCaps.south.mesh?.visible) {
+        this.maxVisibleSurfaceOffset = Math.max(
+          this.maxVisibleSurfaceOffset,
+          POLAR_CAP_SURFACE_OFFSET
+        );
+      }
+    }
+
     return highestVisibleZoom;
+  }
+
+  dispose() {
+    this.clearRoots();
+    if (this.polarCaps) {
+      this.polarCaps.dispose();
+      this.polarCaps = null;
+    }
   }
 }

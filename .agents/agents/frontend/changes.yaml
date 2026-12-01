@@ -59,3 +59,13 @@ changes:
     branch: frontend/upgrade-earth-model-quality
     status: active
     summary: Upgrade Earth 3D tessellation, texture caching/anisotropy, surface/cloud/atmosphere shaders, and EarthSpaceportViewer starfield/pins/fly-to smoothness (non-breaking, non-structural visual quality upgrade for T-018)
+  - id: CHG-FE-013
+    class: big
+    branch: frontend/restore-surface-toolbar-and-timeline
+    status: active
+    summary: Restore vertical Surface right-toolbar, bottom-dock CAM LIFT and loading pills, and Surface SUN/EARTH visibility timeline in Main UI (T-019)
+  - id: CHG-FE-014
+    class: big
+    branch: frontend/fix-moon-polar-surface-maps
+    status: active
+    summary: Add Polar Stereographic North/South LRO WAC cap meshes with planar UVs, z2->z5 detail compositing, sharedUniforms integration, and 74-77 deg alpha feathering in QuadtreeTileManager (T-020)
