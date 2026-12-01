@@ -282,6 +282,9 @@ async function bootstrap() {
       timelineController?.pause();
       uiController.setViewModeUI(VIEW_MODES.SURFACE);
       workspaceShell.setViewMode(VIEW_MODES.SURFACE);
+      if (active && typeof missionPanel?.setDetailTab === 'function') {
+        missionPanel.setDetailTab('surface');
+      }
       uiController.updateInfoPanelMission(active, celestialEnv.getTrajectoryInfo());
       surfaceViewport.setMissionMeta({
         missionName: resolved.missionName || active?.name || '',
@@ -297,10 +300,6 @@ async function bootstrap() {
       }
 
       const wasSurfaceOpen = currentAppMode === VIEW_MODES.SURFACE;
-      if (wasSurfaceOpen) {
-        surfaceViewport.deactivate();
-      }
-
       const prevMode = wasSurfaceOpen ? VIEW_MODES.SURFACE : sceneManager.viewMode;
       const normalized =
         mode === VIEW_MODES.CISLUNAR || mode === 'CISLUNAR_VIEW'
@@ -308,6 +307,10 @@ async function bootstrap() {
           : VIEW_MODES.LUNAR;
       lastGlobeViewMode = normalized;
       currentAppMode = normalized;
+      if (wasSurfaceOpen) {
+        surfaceViewport.deactivate();
+        missionPanel?.refreshViewState?.();
+      }
 
       if (prevMode !== normalized && !options.silentTransition) {
         const activeMission = missionPanel?.getActiveMission();
@@ -731,6 +734,10 @@ async function bootstrap() {
       onOpenDashboard: (mission) => {
         openMissionDashboard(mission);
       },
+      onOpenSurfaceParams: () => {
+        uiController.setLeftCollapsed(false);
+        uiController.setLeftTab('surface-params');
+      },
       onFlightLogGenerated: ({ flightLog, filename }) => {
         if (flightLog && dashboardModal.isOpen) {
           dashboardModal.ingestFlightLog(flightLog, { filename });
@@ -759,7 +766,7 @@ async function bootstrap() {
         timelineController.pause();
         timelineController.setDate(date, true);
       },
-      getViewMode: () => sceneManager.viewMode,
+      getViewMode: () => currentAppMode,
       onPickOnMoon: (pickOpts) => moonCoordPicker.startPicking(pickOpts),
       onCancelPickOnMoon: () => moonCoordPicker.cancel(),
     });
@@ -1022,7 +1029,7 @@ async function bootstrap() {
       getSunDirection: () => currentSunDir,
       getEarthDirection: () => currentEarthDir,
       getMoonQuaternion: () => moonGroup.quaternion,
-      getViewMode: () => sceneManager.viewMode,
+      getViewMode: () => currentAppMode,
       getRightClickTarget: (clientX, clientY) => raycastController.getBodyAtClientPos(clientX, clientY),
       onFocusBody: (focus) => {
         if (sceneManager.viewMode !== VIEW_MODES.CISLUNAR) {

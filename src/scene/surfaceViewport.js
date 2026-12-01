@@ -169,26 +169,39 @@ export class SurfaceViewport {
       <div class="surface-sky-label" data-surface="sun-label" style="display:none">SUN</div>
       <div class="surface-sky-label" data-surface="earth-label" style="display:none">EARTH</div>
       <div class="surface-viewport-toolbar" aria-label="Surface Camera and Display Tools">
-        <div class="surface-compass-pill" data-surface="compass" title="Observer Heading">N · 000°</div>
-        <div class="surface-tool-row">
-          <button type="button" class="surface-tool-btn" data-surface="inspect-lander" aria-pressed="false" title="Orbit around the lander">LND</button>
-          <button type="button" class="surface-tool-btn" data-surface="look-sun" title="Face Sun">SUN</button>
-          <button type="button" class="surface-tool-btn" data-surface="look-earth" title="Face Earth">EARTH</button>
-          <button type="button" class="surface-tool-btn" data-surface="look-north" title="Face North">N</button>
-        </div>
-        <div class="surface-tool-row">
-          <button type="button" class="surface-tool-btn" data-surface="relief-light" aria-pressed="false" title="Toggle fixed relief lighting">RELIEF</button>
-          <button type="button" class="surface-tool-btn active" data-surface="imagery" aria-pressed="true" title="Toggle LRO WAC orbital imagery">IMG</button>
-          <button type="button" class="surface-tool-btn" data-surface="wireframe" aria-pressed="false" title="Toggle terrain wireframe">WIRE</button>
-          <button type="button" class="surface-tool-btn active" data-surface="disc-scale" aria-pressed="true" title="Discs 3× magnified (click for 1:1)">×3</button>
-          <button type="button" class="surface-tool-btn" data-surface="sky-elevation" aria-pressed="false" title="Show Sun & Earth elevation angles above horizon">EL°</button>
-        </div>
-        <div class="surface-lift-row">
-          <span class="surface-lift-label">ALT</span>
-          <input type="range" class="surface-lift-slider" data-surface="camera-lift" min="0" max="10000" step="10" value="0" title="Camera lift above surface" />
-          <span class="surface-lift-value" data-surface="eye-label">0 m</span>
-          <button type="button" class="surface-tool-btn" data-surface="look-down" title="Elevated nadir look-down">NADIR</button>
-          <button type="button" class="surface-tool-btn" data-surface="reset-lift" title="Reset camera lift">RST</button>
+        <button
+          type="button"
+          class="surface-toolbar-collapse-btn right-toolbar-collapse-btn section-arrow-btn"
+          data-surface="toolbar-collapse"
+          title="Collapse / Expand Surface Tools"
+          aria-expanded="true"
+        >
+          <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </button>
+        <div class="surface-toolbar-body" data-surface="toolbar-body">
+          <div class="surface-compass-pill" data-surface="compass" title="Observer Heading">N · 000°</div>
+          <div class="surface-tool-row">
+            <button type="button" class="surface-tool-btn" data-surface="inspect-lander" aria-pressed="false" title="Orbit around the lander">LND</button>
+            <button type="button" class="surface-tool-btn" data-surface="look-sun" title="Face Sun">SUN</button>
+            <button type="button" class="surface-tool-btn" data-surface="look-earth" title="Face Earth">EARTH</button>
+            <button type="button" class="surface-tool-btn" data-surface="look-north" title="Face North">N</button>
+          </div>
+          <div class="surface-tool-row">
+            <button type="button" class="surface-tool-btn" data-surface="relief-light" aria-pressed="false" title="Toggle fixed relief lighting">RELIEF</button>
+            <button type="button" class="surface-tool-btn active" data-surface="imagery" aria-pressed="true" title="Toggle LRO WAC orbital imagery">IMG</button>
+            <button type="button" class="surface-tool-btn" data-surface="wireframe" aria-pressed="false" title="Toggle terrain wireframe">WIRE</button>
+            <button type="button" class="surface-tool-btn active" data-surface="disc-scale" aria-pressed="true" title="Discs 3× magnified (click for 1:1)">×3</button>
+            <button type="button" class="surface-tool-btn" data-surface="sky-elevation" aria-pressed="false" title="Show Sun & Earth elevation angles above horizon">EL°</button>
+          </div>
+          <div class="surface-lift-row">
+            <span class="surface-lift-label">ALT</span>
+            <input type="range" class="surface-lift-slider" data-surface="camera-lift" min="0" max="10000" step="10" value="0" title="Camera lift above surface" />
+            <span class="surface-lift-value" data-surface="eye-label">0 m</span>
+            <button type="button" class="surface-tool-btn" data-surface="look-down" title="Elevated nadir look-down">NADIR</button>
+            <button type="button" class="surface-tool-btn" data-surface="reset-lift" title="Reset camera lift">RST</button>
+          </div>
         </div>
       </div>
     `;
@@ -198,6 +211,8 @@ export class SurfaceViewport {
       canvasHost: q('canvas-host'),
       sunLabel: q('sun-label'),
       earthLabel: q('earth-label'),
+      toolbarCollapse: q('toolbar-collapse'),
+      toolbarBody: q('toolbar-body'),
       compass: q('compass'),
       inspectLander: q('inspect-lander'),
       lookSun: q('look-sun'),
@@ -486,6 +501,15 @@ export class SurfaceViewport {
       },
       { passive: false }
     );
+
+    this._dom.toolbarCollapse?.addEventListener('click', () => {
+      const body = this._dom.toolbarBody;
+      const btn = this._dom.toolbarCollapse;
+      if (!body || !btn) return;
+      const collapsed = body.classList.toggle('collapsed');
+      btn.classList.toggle('collapsed', collapsed);
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
 
     this._dom.inspectLander?.addEventListener('click', () => this.toggleLanderView());
     this._dom.lookSun?.addEventListener('click', () => this.look('sun'));

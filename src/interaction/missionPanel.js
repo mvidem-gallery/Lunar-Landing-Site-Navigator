@@ -85,6 +85,7 @@ export class MissionPanel {
    * @param {Function|null} [options.onSetTrajectoryVisible]
    * @param {Function|null} [options.onOpenCislunarView]
    * @param {Function|null} [options.onLandToMissionTarget]
+   * @param {Function|null} [options.onOpenSurfaceParams]
    * @param {Function|null} [options.onOpenDashboard]
    * @param {Function|null} [options.onFlightLogGenerated]
    * @param {Function|null} [options.getCurrentTimelineDate]
@@ -107,6 +108,7 @@ export class MissionPanel {
     onSetTrajectoryVisible = null,
     onOpenCislunarView = null,
     onLandToMissionTarget = null,
+    onOpenSurfaceParams = null,
     onOpenDashboard = null,
     onFlightLogGenerated = null,
     getCurrentTimelineDate = null,
@@ -128,6 +130,7 @@ export class MissionPanel {
     this.onSetTrajectoryVisible = onSetTrajectoryVisible;
     this.onOpenCislunarView = onOpenCislunarView;
     this.onLandToMissionTarget = onLandToMissionTarget;
+    this.onOpenSurfaceParams = onOpenSurfaceParams;
     this.onOpenDashboard = onOpenDashboard;
     this.onFlightLogGenerated = onFlightLogGenerated;
     this.getCurrentTimelineDate = getCurrentTimelineDate;
@@ -506,15 +509,21 @@ export class MissionPanel {
     nameEl?.select();
   }
 
-  openActiveMissionDetail(subTab = null) {
-    this._panelView = 'detail';
+  setDetailTab(subTab) {
     const normalizedTab = subTab === 'points' || subTab === 'ruler' ? 'surface' : subTab;
-    if (normalizedTab && ['flight', 'traj', 'surface'].includes(normalizedTab)) {
-      this._detailTab = normalizedTab;
-      if (normalizedTab === 'traj') {
-        this._ensureTrajectoryFilesLoaded();
-      }
+    if (!normalizedTab || !['flight', 'traj', 'surface'].includes(normalizedTab)) return false;
+    this._panelView = 'detail';
+    this._detailTab = normalizedTab;
+    if (normalizedTab === 'traj') {
+      this._ensureTrajectoryFilesLoaded();
     }
+    this.render();
+    return true;
+  }
+
+  openActiveMissionDetail(subTab = null) {
+    if (subTab && this.setDetailTab(subTab)) return;
+    this._panelView = 'detail';
     this.render();
   }
 
@@ -1168,6 +1177,9 @@ export class MissionPanel {
         break;
       case 'open-dashboard':
         this.onOpenDashboard?.(mission);
+        break;
+      case 'open-surface-params':
+        this.onOpenSurfaceParams?.();
         break;
       case 'sync-from-traj':
         if (mission?.trajectory?.meta) {
@@ -4145,6 +4157,7 @@ export class MissionPanel {
             .join('');
 
     const isSurfaceCollapsed = this._collapsedSections.has('surface-data');
+    const isSurfaceMode = this.getViewMode?.() === VIEW_MODES.SURFACE;
 
     return `
       <div class="mission-section ${isSurfaceCollapsed ? 'is-collapsed' : ''}">
@@ -4163,6 +4176,11 @@ export class MissionPanel {
           <button type="button" class="mission-mini-btn" data-m-action="browse-sites">CATALOG</button>
           <button type="button" class="mission-mini-btn gold" data-m-action="open-ruler" title="Open ruler (R)">RULER</button>
           <button type="button" class="mission-mini-btn accent" data-m-action="save-ruler" ${this._canSaveRuler ? '' : 'disabled'} title="Save current ruler measurement">+ SAVE</button>
+          ${
+            isSurfaceMode
+              ? `<button type="button" class="mission-mini-btn accent" data-m-action="open-surface-params" title="Open Surface Controls (Observer Height, Simulation Window, Horizon Suitability)">SURFACE SIM PARAMETERS</button>`
+              : ''
+          }
         </div>
 
         <form class="mission-add-form ${formClass}" data-form="point-form">
