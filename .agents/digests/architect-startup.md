@@ -10,10 +10,10 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- None
+- `T-019` (`frontend`, **ready**): Restore vertical Surface right-toolbar, bottom-dock CAM LIFT, and Surface SUN/EARTH visibility timeline in Main UI
 
 ## Ready to Launch in Parallel
-- None
+- `frontend` -> `T-019`: Restore vertical Surface right-toolbar, bottom-dock CAM LIFT, and Surface SUN/EARTH visibility timeline in Main UI
 
 ## Review SLA Queue (Backend)
 - None
