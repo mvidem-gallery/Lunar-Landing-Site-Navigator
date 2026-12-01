@@ -1,0 +1,6 @@
+changes:
+  - id: CHG-OPS-001
+    class: big
+    branch: architect-ops/consolidate-services
+    status: active
+    summary: Consolidate services/ directory, update submodules/configs/upload script, move docs, and remove unused files

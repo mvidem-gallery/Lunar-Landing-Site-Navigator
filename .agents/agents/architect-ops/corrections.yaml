@@ -1,0 +1,31 @@
+corrections:
+  - id: COR-OPS-001
+    target_role: backend
+    target_file: src/datatable/vitePlugin.mjs
+    status: open
+    issue: DATATABLE_DIR still points to Datatable/Datatable after T-001 consolidation
+    truth: Datatable assets now live at services/datatable/
+  - id: COR-OPS-002
+    target_role: backend
+    target_file: src/lunar-horizon/vitePlugin.mjs
+    status: open
+    issue: DATA_DIR, ASSETS_DIR, and Drive logical path prefixes still reference lunar-horizon-latest/lunar-horizon/
+    truth: Lunar Horizon service now lives at services/lunar-horizon/
+  - id: COR-OPS-003
+    target_role: backend
+    target_file: src/lunar-horizon/server.js
+    status: open
+    issue: LWP_LDEM64_LOGICAL_PATH and LWP_LDEM64_LOCAL_PATH still reference trajectory/Lunar-Window-Navigator/
+    truth: Trajectory submodule now lives at services/trajectory/Lunar-Window-Navigator/
+  - id: COR-OPS-004
+    target_role: backend
+    target_file: src/report/vitePlugin.mjs
+    status: open
+    issue: DEFAULT_REPORT_ROOT still points to report/lunar-report-dss (and src/report/reportWorker.mjs REPORT_DATA_LOGICAL_PREFIX)
+    truth: Report submodule now lives at services/report/lunar-report-dss/
+  - id: COR-OPS-005
+    target_role: backend
+    target_file: src/trajectory/service.mjs
+    status: open
+    issue: LWP_DIR still points to trajectory/Lunar-Window-Navigator/launch-window-prediction
+    truth: Trajectory submodule now lives at services/trajectory/Lunar-Window-Navigator/

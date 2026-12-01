@@ -41,10 +41,10 @@ export default defineConfig({
       ignored: [
         '**/public/tiles/**',
         '**/tiles/**',
-        '**/lunar-horizon-latest/**',
-        '**/trajectory/**/jobs/**',
+        '**/services/lunar-horizon/**',
+        '**/services/trajectory/**/jobs/**',
         '**/cache/**',
-        '**/report/**/.next/**',
+        '**/services/report/**/.next/**',
       ],
     },
     proxy: sharedProxy,
