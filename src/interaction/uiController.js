@@ -113,6 +113,24 @@ export class UIController {
     this.infoSiteNameEl = document.getElementById('info-site-name');
     this.infoSiteCoordsEl = document.getElementById('info-site-coords');
     this.infoMissionWindowEl = document.getElementById('info-mission-window');
+    this.infoViewModeEl = document.getElementById('info-view-mode');
+    this.infoViewportLayerEl = document.getElementById('info-viewport-layer');
+    this.infoViewportLodEl = document.getElementById('info-viewport-lod');
+    this.infoViewportAltEl = document.getElementById('info-viewport-alt');
+    this.infoViewportResEl = document.getElementById('info-viewport-res');
+    this.infoOvSolarEl = document.getElementById('info-ov-solar');
+    this.infoOvEarthEl = document.getElementById('info-ov-earth');
+    this.infoOvHeatmapEl = document.getElementById('info-ov-heatmap');
+    this.infoTrajPhaseEl = document.getElementById('info-traj-phase');
+    this.infoTrajSpaceportEl = document.getElementById('info-traj-spaceport');
+    this.infoTrajVehicleEl = document.getElementById('info-traj-vehicle');
+    this.infoTrajTransferEl = document.getElementById('info-traj-transfer');
+    this.infoTrajLaunchEl = document.getElementById('info-traj-launch');
+    this.infoTrajLandingEl = document.getElementById('info-traj-landing');
+    this.infoTrajDurationEl = document.getElementById('info-traj-duration');
+    this.infoTrajDeltaVEl = document.getElementById('info-traj-deltav');
+    this.infoTrajElapsedEl = document.getElementById('info-traj-elapsed');
+    this.infoTrajDistanceEl = document.getElementById('info-traj-distance');
     this.infoSunSourceEl = document.getElementById('info-sun-source');
     this.infoSunLatLonEl = document.getElementById('info-sun-latlon');
     this.infoEphemUtcEl = document.getElementById('info-ephem-utc');
@@ -297,12 +315,14 @@ export class UIController {
       if (this.overlayChips.solar) this.overlayChips.solar.classList.toggle('active', enabled);
       if (this.quickSolarBtn) this.quickSolarBtn.classList.toggle('active', enabled);
       if (this.btsSolarBtn) this.btsSolarBtn.classList.toggle('active', enabled);
+      this._syncInfoOverlays();
       if (this.lightingToggleCallback) this.lightingToggleCallback(enabled);
     };
 
     const setEarthDisk = (enabled) => {
       if (this.toggleEarthDisk) this.toggleEarthDisk.checked = enabled;
       if (this.overlayChips.earth) this.overlayChips.earth.classList.toggle('active', enabled);
+      this._syncInfoOverlays();
       if (this.diskToggleCallback) this.diskToggleCallback(enabled);
     };
 
@@ -310,6 +330,7 @@ export class UIController {
       if (this.toggleHeatmap) this.toggleHeatmap.checked = enabled;
       if (this.overlayChips.heatmap) this.overlayChips.heatmap.classList.toggle('active', enabled);
       if (this.heatmapLegend) this.heatmapLegend.style.display = enabled ? 'block' : 'none';
+      this._syncInfoOverlays();
       if (this.heatmapToggleCallback) this.heatmapToggleCallback(enabled);
     };
 
@@ -318,6 +339,8 @@ export class UIController {
       if (this.overlayChips.grid) this.overlayChips.grid.classList.toggle('active', enabled);
       if (this.coordGridToggleCallback) this.coordGridToggleCallback(enabled);
     };
+
+    this._syncInfoOverlays();
 
     this.toggleSolarLighting?.addEventListener('change', (e) => setSolar(e.target.checked));
     this.overlayChips.solar?.addEventListener('click', () => setSolar(!this.toggleSolarLighting.checked));
@@ -675,6 +698,10 @@ export class UIController {
       this.simpleTrajectoryBtn.hidden = !isCislunar;
       this.simpleTrajectoryBtn.setAttribute('aria-hidden', isCislunar ? 'false' : 'true');
     }
+    if (this.infoViewModeEl) {
+      this.infoViewModeEl.textContent = activeMode;
+      this.infoViewModeEl.classList.toggle('is-active', isCislunar);
+    }
     this.viewModeBtns.forEach((btn) => {
       const btnMode = btn.dataset.viewMode;
       if (btnMode === VIEW_MODES.SURFACE) {
@@ -812,6 +839,16 @@ export class UIController {
     if (info && this.infoDemResolutionEl) {
       this.infoDemResolutionEl.textContent = info.title;
     }
+    if (info && this.infoViewportLayerEl) {
+      this.infoViewportLayerEl.textContent = info.title;
+      this.infoViewportLayerEl.title = info.title;
+    }
+  }
+
+  _syncInfoOverlays() {
+    this.infoOvSolarEl?.classList.toggle('is-active', Boolean(this.toggleSolarLighting?.checked));
+    this.infoOvEarthEl?.classList.toggle('is-active', Boolean(this.toggleEarthDisk?.checked));
+    this.infoOvHeatmapEl?.classList.toggle('is-active', Boolean(this.toggleHeatmap?.checked));
   }
 
   onLayerChange(callback) {
@@ -1000,6 +1037,15 @@ export class UIController {
     if (this.btsAlt) {
       this.btsAlt.textContent = formattedAlt;
     }
+    if (this.infoViewportLodEl) {
+      this.infoViewportLodEl.textContent = `Z${estimatedLod}`;
+    }
+    if (this.infoViewportAltEl) {
+      this.infoViewportAltEl.textContent = formattedAlt;
+    }
+    if (this.infoViewportResEl) {
+      this.infoViewportResEl.textContent = resolutionText;
+    }
 
     if (kmPerPixel && this.scaleLabel && this.scaleLine) {
       this.updateScaleBar(kmPerPixel);
@@ -1032,7 +1078,7 @@ export class UIController {
     }
   }
 
-  updateInfoPanelMission(mission) {
+  updateInfoPanelMission(mission, trajInfo = null) {
     if (this.infoMissionNameEl) {
       this.infoMissionNameEl.textContent = mission?.name || 'No active mission';
     }
@@ -1050,6 +1096,103 @@ export class UIController {
       this.infoMissionWindowEl.textContent = mission?.flight?.landingDateIso
         ? formatUtcCompact(mission.flight.landingDateIso)
         : '—';
+    }
+
+    const meta = trajInfo?.meta || mission?.trajectory?.meta || null;
+    const genReq = mission?.modules?.generation?.request || null;
+    const genAdv = mission?.modules?.generation?.advanced || null;
+
+    const spaceportName =
+      meta?.spaceportName || trajInfo?.spaceport?.name || genAdv?.spaceport || genReq?.spaceport || null;
+    if (this.infoTrajSpaceportEl) {
+      this.infoTrajSpaceportEl.textContent = spaceportName || '—';
+      this.infoTrajSpaceportEl.title = spaceportName || '';
+    }
+
+    const rocket = meta?.rocket || genAdv?.rocket || genReq?.rocket || null;
+    const spacecraft = genAdv?.spacecraft || genReq?.spacecraft || null;
+    const vehicleText =
+      rocket && spacecraft && rocket !== spacecraft
+        ? `${rocket} / ${spacecraft}`
+        : rocket || spacecraft || '—';
+    if (this.infoTrajVehicleEl) {
+      this.infoTrajVehicleEl.textContent = vehicleText;
+      this.infoTrajVehicleEl.title = vehicleText;
+    }
+
+    const rawTransfer = genAdv?.trajectory || genReq?.trajectory || (meta ? 'direct' : null);
+    const transferText =
+      rawTransfer === 'hohmann'
+        ? 'Hohmann Transfer'
+        : rawTransfer === 'direct'
+          ? 'Direct Transfer'
+          : rawTransfer || '—';
+    if (this.infoTrajTransferEl) {
+      this.infoTrajTransferEl.textContent = transferText;
+    }
+
+    const launchIso = meta?.launchUtc || mission?.flight?.launchDateIso || null;
+    const landingIso = meta?.touchdownUtc || mission?.flight?.landingDateIso || null;
+    if (this.infoTrajLaunchEl) {
+      this.infoTrajLaunchEl.textContent = launchIso ? formatUtcCompact(launchIso) : '—';
+    }
+    if (this.infoTrajLandingEl) {
+      this.infoTrajLandingEl.textContent = landingIso ? formatUtcCompact(landingIso) : '—';
+    }
+
+    const transitSec = mission?.flight?.transitDurationSec ?? meta?.durationSec ?? null;
+    if (this.infoTrajDurationEl) {
+      this.infoTrajDurationEl.textContent = Number.isFinite(Number(transitSec))
+        ? formatTransitDuration(Number(transitSec))
+        : '—';
+    }
+
+    if (this.infoTrajDeltaVEl) {
+      this.infoTrajDeltaVEl.textContent = Number.isFinite(Number(meta?.totalDeltaVKmS))
+        ? `${Number(meta.totalDeltaVKmS).toFixed(2)} km/s`
+        : '—';
+    }
+
+    if (this.infoTrajPhaseEl && !this.infoTrajPhaseEl.classList.contains('is-active')) {
+      this.infoTrajPhaseEl.textContent = meta ? 'READY' : 'STANDBY';
+    }
+  }
+
+  updateInfoPanelTrajectoryState(phys = null, trajInfo = null) {
+    const hasTraj = Boolean(trajInfo?.meta);
+    let phaseLabel = hasTraj ? 'READY' : 'STANDBY';
+    let isLivePhase = false;
+
+    if (phys && Number.isFinite(phys.t_s) && hasTraj) {
+      const segments = Array.isArray(trajInfo.segments) ? trajInfo.segments : [];
+      const activeSeg =
+        segments.find((seg) => phys.t_s >= seg.tStart && phys.t_s <= seg.tEnd) ||
+        (segments.length > 0 && phys.t_s > segments[segments.length - 1].tEnd
+          ? segments[segments.length - 1]
+          : segments[0]) ||
+        null;
+      if (activeSeg?.phase) {
+        phaseLabel = TRAJECTORY_CONFIG.PHASES[activeSeg.phase]?.label || activeSeg.phase;
+        isLivePhase = true;
+      }
+    }
+
+    if (this.infoTrajPhaseEl) {
+      this.infoTrajPhaseEl.textContent = phaseLabel;
+      this.infoTrajPhaseEl.classList.toggle('is-active', isLivePhase);
+    }
+
+    if (this.infoTrajElapsedEl) {
+      this.infoTrajElapsedEl.textContent =
+        phys && Number.isFinite(phys.t_s)
+          ? `T+${formatTransitDuration(Math.max(0, Math.round(phys.t_s)))}`
+          : '—';
+    }
+
+    if (this.infoTrajDistanceEl && phys && Number.isFinite(phys.moonOrbitRadiusKm)) {
+      this.infoTrajDistanceEl.textContent = `${Math.round(phys.moonOrbitRadiusKm).toLocaleString('en-US')} km`;
+    } else if (this.infoTrajDistanceEl && !hasTraj && !phys) {
+      this.infoTrajDistanceEl.textContent = '—';
     }
   }
 
@@ -1084,6 +1227,9 @@ export class UIController {
     if (this.infoEarthStatusEl) {
       const earthVisible = Math.abs(data.subEarthLon) <= 90;
       this.infoEarthStatusEl.textContent = earthVisible ? 'Near-side direct LOS' : 'Libration limb';
+    }
+    if (this.infoTrajDistanceEl && Number.isFinite(Number(data.earthDistanceKm))) {
+      this.infoTrajDistanceEl.textContent = `${Math.round(Number(data.earthDistanceKm)).toLocaleString('en-US')} km`;
     }
 
     if (this.btsStatusIcon) {
