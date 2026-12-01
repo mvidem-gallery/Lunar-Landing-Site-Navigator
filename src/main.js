@@ -367,6 +367,19 @@ async function bootstrap() {
         uiController.topFloatingBar?.classList.toggle('left-collapsed', Boolean(event.data.collapsed));
       } else if (event.data?.type === 'lh:hud-state' && lunarHorizonModal.isOpen) {
         uiController.updateSurfaceHud(event.data);
+      } else if (event.data?.type === 'lh:open-main-tool' && lunarHorizonModal.isOpen) {
+        const tool = event.data.tool;
+        if (tool === 'dashboard') {
+          openMissionDashboard();
+        } else if (tool === 'sites' || tool === 'layers' || tool === 'ai') {
+          lastGlobeViewMode = VIEW_MODES.LUNAR;
+          lunarHorizonModal.close();
+          if (sceneManager.viewMode !== VIEW_MODES.LUNAR) {
+            setViewMode(VIEW_MODES.LUNAR);
+          }
+          uiController.setLeftCollapsed(false);
+          uiController.setLeftTab(tool);
+        }
       }
     });
 
@@ -668,6 +681,7 @@ async function bootstrap() {
             timelineController.setDate(targetDate, true);
           }
         }
+        uiController.updateInfoPanelMission(mission);
         aiReportPanel?.onMissionChanged({
           isTabOpen: uiController.getActiveLeftTab() === 'ai' && !uiController.isLeftCollapsed(),
         });
@@ -715,6 +729,7 @@ async function bootstrap() {
       onCancelPickOnMoon: () => moonCoordPicker.cancel(),
     });
 
+    uiController.updateInfoPanelMission(missionPanel.getActiveMission());
     applyMissionTrajectory(missionPanel.getActiveMission(), { syncFromMeta: true });
 
     aiReportPanel = new AIReportPanel({
@@ -896,7 +911,10 @@ async function bootstrap() {
       const nowMs = performance.now();
       if (nowMs - lastTrajectoryHudSyncMs >= 120) {
         lastTrajectoryHudSyncMs = nowMs;
-        uiController.updateSolarInfo(trajEphem);
+        uiController.updateSolarInfo(
+          trajEphem,
+          Number.isFinite(phys.utcTimestampMs) ? new Date(phys.utcTimestampMs) : null
+        );
       }
     });
 
@@ -1019,7 +1037,7 @@ async function bootstrap() {
       }
       raycastController.setEarthDirection(currentEarthDir);
       sceneManager.setEarthDirection(currentEarthDir);
-      uiController.updateSolarInfo(ephemData);
+      uiController.updateSolarInfo(ephemData, date);
     }
 
     function previewSimulationTime(date) {

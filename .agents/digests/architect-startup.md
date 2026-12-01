@@ -1,19 +1,19 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/redesign-ai-report` (active)
+- **Prompt Integration Branch:** `prompt/surface-rail-and-main-info-tab` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
 - **Unreviewed Cap Status:** Backend `0/3` | Frontend `2/3`
 
 ## Last Sub-Run Exit Signals
 - `backend`: **DONE** (task `T-008`) — Verified report esbuild bridge and trajectory LWP runner against initialized submodules, added worktree/uninitialized-submodule diagnostics and gateway tests (12/12 passing).
-- `frontend`: **DONE** (task `T-010`) — Redesigned AI Report panel in src/interaction/aiReportPanel.css to match SpaceX Flight-Deck tokens (--hud-bg-elevated, --hud-bg-card, --hud-border, --hud-border-strong, backdrop-filter, --radius-xs, --sx-* semantic tint pills), typography (--font-sans, --font-mono, tabular-nums), and responsive drawer layout while preserving all report bindings and actions; verified npm run build passes.
+- `frontend`: **AWAITING_REVIEW** (task `T-011`) — Added Main UI tool buttons (sites, layers, ai, dashboard) to embedded Surface rail posting lh:open-main-tool, handled lh:open-main-tool in src/main.js, and added Info & Telemetry rail tab (#panel-info) to Main UI; npm run build passed (CHG-FE-006, class: big).
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- `T-010` (`frontend`, **ready**): Redesign AI Report panel to match the SpaceX Flight-Deck design system
+- None
 
 ## Ready to Launch in Parallel
-- `frontend` -> `T-010`: Redesign AI Report panel to match the SpaceX Flight-Deck design system
+- None
 
 ## Review SLA Queue (Backend)
 - None

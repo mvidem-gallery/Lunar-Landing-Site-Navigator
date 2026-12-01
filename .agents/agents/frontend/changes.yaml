@@ -24,3 +24,8 @@ changes:
     branch: frontend/redesign-ai-report
     status: active
     summary: Redesign AI Report panel CSS to match SpaceX Flight-Deck tokens, typography, semantic tint pills, and responsive drawer layout (non-breaking, non-structural styling update for T-010)
+  - id: CHG-FE-006
+    class: big
+    branch: frontend/surface-rail-and-main-info-tab
+    status: active
+    summary: Add Main UI tool buttons (sites, layers, ai, dashboard) to embedded Surface rail via lh:open-main-tool and add Info & Telemetry tab (#panel-info) to Main UI (T-011)

@@ -1,4 +1,4 @@
 {
   "status": "DONE",
-  "summary": "Redesigned AI Report panel to match the SpaceX Flight-Deck design system (T-010) and merged into dev."
+  "summary": "Reviewed and merged CHG-FE-006 (T-011): added Main UI tool buttons (AI Report, Sites, Layers, Dashboard) to embedded Surface rail and added Info & Telemetry tab (#panel-info) to Main UI."
 }

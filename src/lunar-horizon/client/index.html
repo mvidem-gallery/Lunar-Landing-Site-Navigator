@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preload" href="./global-dem.bin" as="fetch" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=flightdeck-v4">
+  <link rel="stylesheet" href="./style.css?v=flightdeck-v5">
 </head>
 <body class="lunar-app">
   <!-- Fullscreen 3D Surface Viewport -->
@@ -58,6 +58,58 @@
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 16v-4M12 8h.01" />
+          </svg>
+        </button>
+
+        <span class="rail-divider lh-embedded-only" aria-hidden="true"></span>
+
+        <button
+          type="button"
+          class="rail-btn lh-embedded-only"
+          data-main-tool="sites"
+          title="Landing Sites Catalog (NASA &amp; Custom)"
+          aria-label="Landing Sites Catalog"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" />
+            <circle cx="12" cy="11" r="2.2" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="rail-btn lh-embedded-only"
+          data-main-tool="layers"
+          title="Base Map Layers &amp; Visualization"
+          aria-label="Base Map Layers"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 3L3 8l9 5 9-5-9-5z" />
+            <path d="M3 13l9 5 9-5" />
+            <path d="M3 18l9 5 9-5" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="rail-btn rail-btn--ai lh-embedded-only"
+          data-main-tool="ai"
+          title="Landing Viability Report (Lunar Report DSS)"
+          aria-label="AI Report"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
+            <path d="M5 19h14" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="rail-btn lh-embedded-only"
+          data-main-tool="dashboard"
+          title="Mission Analytics Dashboard (LWP Datatable)"
+          aria-label="Mission Analytics Dashboard"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="4" width="18" height="16" rx="1.5" />
+            <path d="M3 9h18M9 9v11M15 9v11M9 14.5h12" />
           </svg>
         </button>
       </div>
@@ -421,6 +473,6 @@
     <p>Durations and event dates are interpolated estimates; short events can be missed between samples. Darkness endurance assumes a charged battery at landing and resets whenever direct sunlight returns. The lander is illustrative and aligned with the local terrain normal. This is a research prototype, not a validated flight planning tool.</p>
   </dialog>
 
-  <script type="module" src="./app.js?v=flightdeck-v4"></script>
+  <script type="module" src="./app.js?v=flightdeck-v5"></script>
 </body>
 </html>
