@@ -232,6 +232,20 @@ tasks:
       - "Reuse `imageryCoordinates` / `imageryPlan` projection math from `src/lunar-horizon/imagery.js` to fetch real `NP` and `SP` Polar Stereographic tiles (`LRO_WAC_Mosaic_NPole60_100m_v02` and `SPole60_100m_v02`) from `/api/lunar-horizon/imagery` and composite high-resolution polar textures (upgrading zoom when the camera is close to a pole)."
       - "Share `sharedUniforms` (solar lighting, bump relief, Earthshine, illumination heatmap, coordinate grid) with smooth radial alpha feathering across `74°–77°` into the equirectangular quadtree, and verify `npm run build` succeeds."
 
+  - id: T-021
+    owner: frontend
+    status: ready
+    title: Optimize Moon polar visualization performance (prune EQ quadtree under opaque polar cap + optimize MoonPolarCap compositing)
+    branch: frontend/optimize-moon-polar-performance
+    targets:
+      - src/core/moonPolarCap.js
+      - src/core/quadtreeTileManager.js
+    depends_on: []
+    acceptance:
+      - "In `src/core/quadtreeTileManager.js`, when North or South `MoonPolarCap` is `isBaseReady && mesh.visible`, stop subdividing `EQ` `QuadNode`s beyond `z = 3` (and prune/merge existing `z > 3` children) for nodes completely inside `|lat| >= 77.5°` so pinched high-zoom `EQ` tiles aren't loaded or rendered underneath the opaque polar cap."
+      - "In `src/core/moonPolarCap.js`: remove unnecessary `this.mesh.material.needsUpdate = true` calls, set `DETAIL_CANVAS_SIZE = 1024`, `RADIAL_SEGMENTS = 16`, `ANGULAR_SEGMENTS = 72`, `anisotropy = 4`, replace unbounded per-tile `<canvas>` map with a bounded LRU cache (max 64 entries) of `ImageBitmap`s (properly closed on eviction/dispose) or compressed entries, skip `_compositeDetailCanvas()` when no new tiles were added, and throttle/debounce `_requestDetail()` (~180ms) while panning."
+      - "Verify `npm run build` succeeds with zero errors."
+
   - id: T-018
     owner: frontend
     status: done
