@@ -1,10 +1,17 @@
 # Backend Startup Digest
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
-- **Unreviewed Changes:** `1/3` (4th forces `AWAITING_REVIEW`)
+- **Unreviewed Changes:** `0/3` (4th forces `AWAITING_REVIEW`)
 
 ## Assigned Tasks
-- None
+- `T-008` [pending] (`backend/verify-report-and-trajectory`): Verify report esbuild bridge and trajectory solver runner against initialized submodules [waiting on: T-006]
+  - Target / Integrate: `server/services/report/worker.mjs`
+  - Target / Integrate: `server/services/report/middleware.mjs`
+  - Target / Integrate: `server/services/trajectory/service.mjs`
+  - Target / Integrate: `server/gateway.test.mjs`
+  - Acceptance: Verify `server/services/report/worker.mjs` `getReportCore()` successfully bundles `./src/lib/lunarTelemetryExtractor.ts` and `./src/lib/lunarMissionReport.ts` via `esbuild` without resolution errors.
+  - Acceptance: Verify `server/services/trajectory/service.mjs` `resolveLwpRunner()` resolves the built `launch-window-prediction.exe` (or `LWP_BIN`) cleanly, and ensure clear fallback/diagnostic behavior if submodules are uninitialized.
+  - Acceptance: Run `node --test server/gateway.test.mjs` and confirm all tests pass.
 
 ## Flagged Changes (Fix Required)
 - None
