@@ -10,14 +10,10 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- `T-006` (`architect-ops`, **ready**): Initialize report & trajectory git submodules and build launch-window-prediction release binary
-- `T-007` (`frontend`, **ready**): Fix Surface HUD overlap in embedded lunar-horizon and responsive header width in main UI
-- `T-008` (`backend`, **pending**): Verify report esbuild bridge and trajectory solver runner against initialized submodules (waiting on T-006)
+- `T-008` (`backend`, **ready**): Verify report esbuild bridge and trajectory solver runner against initialized submodules
 
 ## Ready to Launch in Parallel
-- `architect-ops` -> `T-006`: Initialize report & trajectory git submodules and build launch-window-prediction release binary
-- `frontend` -> `T-007`: Fix Surface HUD overlap in embedded lunar-horizon and responsive header width in main UI
-- **Action:** Launch all 2 roles in parallel in the same turn (`dispatch.py --auto --prepare --json` or `dispatch.py --auto`).
+- `backend` -> `T-008`: Verify report esbuild bridge and trajectory solver runner against initialized submodules
 
 ## Review SLA Queue (Backend)
 - None

@@ -4,7 +4,7 @@
 - **Unreviewed Changes:** `0/3` (4th forces `AWAITING_REVIEW`)
 
 ## Assigned Tasks
-- `T-008` [pending] (`backend/verify-report-and-trajectory`): Verify report esbuild bridge and trajectory solver runner against initialized submodules [waiting on: T-006]
+- `T-008` [ready] (`backend/verify-report-and-trajectory`): Verify report esbuild bridge and trajectory solver runner against initialized submodules
   - Target / Integrate: `server/services/report/worker.mjs`
   - Target / Integrate: `server/services/report/middleware.mjs`
   - Target / Integrate: `server/services/trajectory/service.mjs`
