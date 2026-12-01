@@ -128,7 +128,7 @@ tasks:
 
   - id: T-014
     owner: frontend
-    status: ready
+    status: done
     title: Add Spaceports (Cosmoports) tab with Trajectory API integration and interactive 3D Earth globe
     branch: frontend/spaceports-3d-earth-tab
     targets:
