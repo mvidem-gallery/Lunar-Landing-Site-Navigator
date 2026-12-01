@@ -10,10 +10,13 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- None
+- `T-015` (`frontend`, **ready**): Delete independent Surface iframe frontend and rebuild Surface mode natively inside Main UI
+- `T-016` (`backend`, **ready**): Remove standalone Lunar Horizon client HTML serving and update gateway tests
 
 ## Ready to Launch in Parallel
-- None
+- `frontend` -> `T-015`: Delete independent Surface iframe frontend and rebuild Surface mode natively inside Main UI
+- `backend` -> `T-016`: Remove standalone Lunar Horizon client HTML serving and update gateway tests
+- **Action:** Launch all 2 roles in parallel in the same turn (`dispatch.py --auto --prepare --json` or `dispatch.py --auto`).
 
 ## Review SLA Queue (Backend)
 - None
