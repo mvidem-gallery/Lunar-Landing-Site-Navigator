@@ -1,7 +1,7 @@
 # Frontend Startup Digest
 - **approved_contract_sha:** `null` (sync `.agents/packages/api-client/` to this SHA)
 - **latest_codegen_sha:** `null`
-- **Unreviewed Changes:** `0/3` (4th forces `AWAITING_REVIEW`)
+- **Unreviewed Changes:** `1/3` (4th forces `AWAITING_REVIEW`)
 
 ## Assigned Tasks
 - `T-021` [ready] (`frontend/optimize-moon-polar-performance`): Optimize Moon polar visualization performance (prune EQ quadtree under opaque polar cap + optimize MoonPolarCap compositing)
