@@ -34,3 +34,8 @@ changes:
     branch: frontend/unify-rail-tab-order
     status: active
     summary: Unify top .rail-group button order between Main UI and Surface mode and move Surface params tab to bottom .rail-group (non-breaking, non-structural HTML/CSS layout update for T-012)
+  - id: CHG-FE-008
+    class: medium
+    branch: frontend/main-info-3d-moon-trajectory
+    status: active
+    summary: Extend Main UI #panel-info with 3D Moon & Viewport and Trajectory & Flight telemetry cards wired to existing UIController and main.js state hooks (non-breaking, non-structural UI extension for T-013)
