@@ -3597,7 +3597,7 @@ export class MissionPanel {
             <button type="button" class="mission-mini-btn" data-m-action="fly-to-target">FLY TO</button>
             <button type="button" class="mission-mini-btn" data-m-action="target-from-camera" title="Capture camera center">FROM CAM</button>
             <button type="button" class="mission-mini-btn" data-m-action="browse-sites">CATALOG</button>
-            <button type="button" class="mission-mini-btn nominal" data-m-action="land-to-target" ${isCislunar ? 'disabled title="Switch to Lunar View to open surface view"' : 'title="Open surface simulator at landing target & date"'}>LAND TO</button>
+            <button type="button" class="mission-mini-btn nominal" data-m-action="land-to-target" title="Open surface simulator at landing target & date">LAND TO</button>
           </div>
         `
             : `

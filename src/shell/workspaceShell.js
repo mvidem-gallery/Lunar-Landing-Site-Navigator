@@ -11,6 +11,7 @@ export class WorkspaceShell {
     this.uiController = uiController;
     this.pollIntervalMs = pollIntervalMs;
     this.state = createShellState();
+    this._lastGlobeViewMode = 'LUNAR';
     this._pollTimer = null;
     this._healthReqSeq = 0;
 
@@ -33,15 +34,22 @@ export class WorkspaceShell {
       const prevOnClose = lunarHorizonModal.onCloseCallback;
 
       lunarHorizonModal.onOpen((targetData) => {
-        this.state.setState({ activeSurface: SHELL_SURFACES.LUNAR_HORIZON });
+        this.state.setState({
+          activeSurface: SHELL_SURFACES.LUNAR_HORIZON,
+          viewMode: 'SURFACE',
+        });
         prevOnOpen?.(targetData);
       });
       lunarHorizonModal.onClose((targetData) => {
-        this.state.setState({
+        this.state.setState((prev) => ({
           activeSurface: dashboardModal?.isOpen
             ? SHELL_SURFACES.DATATABLE
             : SHELL_SURFACES.GLOBE,
-        });
+          viewMode:
+            prev.viewMode === 'SURFACE'
+              ? this._lastGlobeViewMode || 'LUNAR'
+              : prev.viewMode,
+        }));
         prevOnClose?.(targetData);
       });
     }
@@ -66,6 +74,9 @@ export class WorkspaceShell {
   }
 
   setViewMode(viewMode) {
+    if (viewMode === 'LUNAR' || viewMode === 'CISLUNAR') {
+      this._lastGlobeViewMode = viewMode;
+    }
     this.state.setState({ viewMode });
   }
 
