@@ -112,7 +112,7 @@ tasks:
 
   - id: T-013
     owner: frontend
-    status: ready
+    status: done
     title: Extend Main UI Info tab (#panel-info) with 3D Moon viewport and Trajectory flight telemetry
     branch: frontend/main-info-3d-moon-trajectory
     targets:
