@@ -1,4 +1,4 @@
 {
   "status": "DONE",
-  "summary": "Reviewed and merged CHG-FE-014 (T-020): Polar Stereographic North/South LRO WAC caps for 3D Moon poles."
+  "summary": "Optimized Moon polar visualization performance (T-021): pruned EQ quadtree subdivision under opaque polar caps and optimized MoonPolarCap compositing/caching/throttling."
 }

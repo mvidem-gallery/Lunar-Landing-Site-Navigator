@@ -16,11 +16,13 @@ export const POLAR_CAP_SURFACE_OFFSET = 0.000005;
 const BASE_ZOOM = 2;
 const DETAIL_ZOOM = 5;
 const BASE_CANVAS_SIZE = 512;
-const DETAIL_CANVAS_SIZE = 2048;
+const DETAIL_CANVAS_SIZE = 1024;
 const DETAIL_RADIUS_TILES = 3;
 const DETAIL_MAX_CAM_DIST = 2.1 * MOON_CONFIG.RADIUS;
-const RADIAL_SEGMENTS = 24;
-const ANGULAR_SEGMENTS = 96;
+const DETAIL_MAX_CACHE_ENTRIES = 64;
+const DETAIL_REQUEST_THROTTLE_MS = 180;
+const RADIAL_SEGMENTS = 16;
+const ANGULAR_SEGMENTS = 72;
 
 /**
  * Builds a spherical cap mesh for the North ('NP') or South ('SP') lunar pole
@@ -154,7 +156,7 @@ class MoonPolarCap {
 
     this.texture = new THREE.CanvasTexture(this.baseCanvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.texture.anisotropy = 8;
+    this.texture.anisotropy = 4;
     this.texture.minFilter = THREE.LinearMipmapLinearFilter;
     this.texture.magFilter = THREE.LinearFilter;
     this.texture.generateMipmaps = true;
@@ -181,7 +183,42 @@ class MoonPolarCap {
     this._detailAbort = null;
     this._detailTiles = new Map();
     this._lastDetailCenter = null;
+    this._detailTimer = null;
+    this._lastDetailRequestMs = 0;
+    this._pendingCamDir = new THREE.Vector3();
     this._disposed = false;
+  }
+
+  _getDetailTile(key) {
+    const entry = this._detailTiles.get(key);
+    if (!entry) return null;
+    this._detailTiles.delete(key);
+    this._detailTiles.set(key, entry);
+    return entry;
+  }
+
+  _setDetailTile(key, bounds, bitmap) {
+    if (this._detailTiles.has(key)) {
+      const existing = this._detailTiles.get(key);
+      this._detailTiles.delete(key);
+      if (existing?.bitmap && existing.bitmap !== bitmap) {
+        existing.bitmap.close?.();
+      }
+    }
+    this._detailTiles.set(key, { bounds, bitmap });
+    while (this._detailTiles.size > DETAIL_MAX_CACHE_ENTRIES) {
+      const oldestKey = this._detailTiles.keys().next().value;
+      const oldest = this._detailTiles.get(oldestKey);
+      this._detailTiles.delete(oldestKey);
+      oldest?.bitmap?.close?.();
+    }
+  }
+
+  _clearDetailTimer() {
+    if (this._detailTimer !== null) {
+      clearTimeout(this._detailTimer);
+      this._detailTimer = null;
+    }
   }
 
   _drawTileToCanvas(ctx, canvasSize, tileBounds, image) {
@@ -236,7 +273,6 @@ class MoonPolarCap {
         if (res.received > 0) {
           this.isBaseReady = true;
           this.texture.needsUpdate = true;
-          this.mesh.material.needsUpdate = true;
         } else {
           this.baseFailed = true;
         }
@@ -257,14 +293,34 @@ class MoonPolarCap {
 
     ctx.drawImage(this.baseCanvas, 0, 0, DETAIL_CANVAS_SIZE, DETAIL_CANVAS_SIZE);
     for (const entry of this._detailTiles.values()) {
-      this._drawTileToCanvas(ctx, DETAIL_CANVAS_SIZE, entry.bounds, entry.canvas);
+      this._drawTileToCanvas(ctx, DETAIL_CANVAS_SIZE, entry.bounds, entry.bitmap);
     }
 
     if (this.texture.image !== this.detailCanvas) {
       this.texture.image = this.detailCanvas;
     }
     this.texture.needsUpdate = true;
-    this.mesh.material.needsUpdate = true;
+  }
+
+  _scheduleDetailRequest(camDir) {
+    const now = performance.now();
+    const elapsed = now - this._lastDetailRequestMs;
+    if (elapsed >= DETAIL_REQUEST_THROTTLE_MS) {
+      this._clearDetailTimer();
+      this._lastDetailRequestMs = now;
+      this._requestDetail(camDir);
+      return;
+    }
+
+    this._pendingCamDir.copy(camDir);
+    if (this._detailTimer === null) {
+      this._detailTimer = setTimeout(() => {
+        this._detailTimer = null;
+        if (this._disposed || !this.mesh?.visible) return;
+        this._lastDetailRequestMs = performance.now();
+        this._requestDetail(this._pendingCamDir);
+      }, DETAIL_REQUEST_THROTTLE_MS - elapsed);
+    }
   }
 
   _requestDetail(camDir) {
@@ -295,11 +351,14 @@ class MoonPolarCap {
     }
     this._lastDetailCenter = { cx: plan.cx, cy: plan.cy };
 
-    const missing = plan.tiles.filter((t) => !this._detailTiles.has(`${t.x}:${t.y}`));
-    if (missing.length === 0) {
-      if (this._detailTiles.size > 0) {
-        this._compositeDetailCanvas();
+    const missing = [];
+    for (const t of plan.tiles) {
+      const key = `${t.x}:${t.y}`;
+      if (!this._getDetailTile(key)) {
+        missing.push(t);
       }
+    }
+    if (missing.length === 0) {
       return;
     }
 
@@ -309,6 +368,7 @@ class MoonPolarCap {
     const abort = new AbortController();
     this._detailAbort = abort;
 
+    let addedCount = 0;
     loadImageryBatch(
       missing,
       async (tile, signal) => {
@@ -316,20 +376,12 @@ class MoonPolarCap {
           polarTileUrl(this.pole, DETAIL_ZOOM, tile.x, tile.y),
           signal
         );
-        try {
-          if (this._disposed || signal.aborted) return;
-          const tileCanvas = document.createElement('canvas');
-          tileCanvas.width = bitmap.width;
-          tileCanvas.height = bitmap.height;
-          const tctx = tileCanvas.getContext('2d');
-          tctx.drawImage(bitmap, 0, 0);
-          this._detailTiles.set(`${tile.x}:${tile.y}`, {
-            bounds: tile.bounds,
-            canvas: tileCanvas,
-          });
-        } finally {
-          bitmap.close();
+        if (this._disposed || signal.aborted) {
+          bitmap.close?.();
+          return;
         }
+        this._setDetailTile(`${tile.x}:${tile.y}`, tile.bounds, bitmap);
+        addedCount += 1;
       },
       () => {},
       {
@@ -339,9 +391,9 @@ class MoonPolarCap {
         concurrency: 6,
       }
     )
-      .then((res) => {
+      .then(() => {
         if (this._disposed || abort.signal.aborted) return;
-        if (res.received > 0) {
+        if (addedCount > 0) {
           this._compositeDetailCanvas();
         }
       })
@@ -354,6 +406,7 @@ class MoonPolarCap {
     const dot = this.poleNormal.dot(camDir);
     if (dot < horizonCos - 0.32) {
       this.mesh.visible = false;
+      this._clearDetailTimer();
       return;
     }
 
@@ -361,6 +414,7 @@ class MoonPolarCap {
     boundingSphere.radius = this.boundingRadius;
     if (!frustum.intersectsSphere(boundingSphere)) {
       this.mesh.visible = false;
+      this._clearDetailTimer();
       return;
     }
 
@@ -370,20 +424,27 @@ class MoonPolarCap {
 
     if (!this.isBaseReady) {
       this.mesh.visible = false;
+      this._clearDetailTimer();
       return;
     }
 
     this.mesh.visible = true;
 
     if (!highLodBlocked && camDist <= DETAIL_MAX_CAM_DIST && dot > horizonCos - 0.15) {
-      this._requestDetail(camDir);
+      this._scheduleDetailRequest(camDir);
+    } else {
+      this._clearDetailTimer();
     }
   }
 
   dispose() {
     this._disposed = true;
+    this._clearDetailTimer();
     this._baseAbort?.abort();
     this._detailAbort?.abort();
+    for (const entry of this._detailTiles.values()) {
+      entry.bitmap?.close?.();
+    }
     this._detailTiles.clear();
     if (this.mesh) {
       this.parentGroup.remove(this.mesh);
@@ -393,6 +454,8 @@ class MoonPolarCap {
     }
     this.texture?.dispose();
     this.texture = null;
+    this.baseCanvas = null;
+    this.detailCanvas = null;
   }
 }
 
