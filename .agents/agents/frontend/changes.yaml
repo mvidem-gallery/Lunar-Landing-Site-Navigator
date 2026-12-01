@@ -19,3 +19,8 @@ changes:
     branch: frontend/fix-timeline-resize-and-labels
     status: active
     summary: Add ResizeObserver on timeline trackWrapEl and guard major tick labels against left-edge clipping and horizontal collisions (non-breaking, non-structural bugfix for T-009)
+  - id: CHG-FE-005
+    class: medium
+    branch: frontend/redesign-ai-report
+    status: active
+    summary: Redesign AI Report panel CSS to match SpaceX Flight-Deck tokens, typography, semantic tint pills, and responsive drawer layout (non-breaking, non-structural styling update for T-010)
