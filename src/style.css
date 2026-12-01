@@ -471,17 +471,17 @@ body {
   color: #ffffff;
 }
 
-body.ai-tab-active {
+body.ai-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) {
   --left-drawer-width: min(700px, calc(100vw - var(--left-rail-width) - 14px));
   --left-dock-width: calc(var(--left-rail-width) + var(--left-drawer-width));
 }
 
-body.ai-tab-active .top-floating-bar:not(.left-collapsed) {
+body.ai-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) .top-floating-bar:not(.left-collapsed) {
   max-width: max(0px, calc(100vw - var(--left-dock-width) - 86px));
 }
 
 @media (max-width: 1120px) {
-  body.ai-tab-active .top-floating-bar:not(.left-collapsed) {
+  body.ai-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) .top-floating-bar:not(.left-collapsed) {
     opacity: 0;
     pointer-events: none;
   }
@@ -962,9 +962,125 @@ body[data-shell-surface="lunar-horizon"] #telemetry-panel,
 body[data-shell-surface="lunar-horizon"] #timeline-dock,
 body[data-shell-surface="lunar-horizon"] #ruler-panel,
 body[data-shell-surface="lunar-horizon"] #bottom-telemetry-strip,
-body[data-shell-surface="lunar-horizon"] #pick-coord-banner {
+body[data-shell-surface="lunar-horizon"] #pick-coord-banner,
+body.surface-mode #left-dock,
+body.surface-mode #right-toolbar,
+body.surface-mode #telemetry-panel,
+body.surface-mode #timeline-dock,
+body.surface-mode #ruler-panel,
+body.surface-mode #bottom-telemetry-strip,
+body.surface-mode #pick-coord-banner {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+}
+
+body[data-shell-surface="lunar-horizon"] .global-search-box,
+body.surface-mode .global-search-box {
+  display: none;
+}
+
+.surface-top-hud {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+body[data-shell-surface="lunar-horizon"] .surface-top-hud,
+body.surface-mode .surface-top-hud {
+  display: flex;
+}
+
+.surface-quick-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.surface-quick-points:empty {
+  display: none;
+}
+
+.surface-quick-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.surface-quick-chip:hover {
+  background: var(--hud-hover);
+  border-color: var(--hud-border-strong);
+  color: var(--text-primary);
+}
+
+.surface-quick-chip.active {
+  background: var(--sx-blue-soft);
+  border-color: var(--sx-blue);
+  color: #ffffff;
+}
+
+.surface-quick-chip .sqp-badge {
+  padding: 1px 4px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--sx-blue-text);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.surface-quick-chip.landing .sqp-badge {
+  color: var(--sx-nominal);
+}
+
+.surface-quick-chip.active .sqp-badge {
+  background: rgba(0, 149, 255, 0.25);
+  color: #ffffff;
+}
+
+.surface-hud-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.surface-hud-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+
+.surface-hud-badge--muted {
+  color: var(--text-secondary);
+}
+
+.surface-hud-coords {
+  color: var(--sx-blue-text);
 }
 
 .global-search-box {

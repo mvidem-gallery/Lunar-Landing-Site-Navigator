@@ -77,7 +77,15 @@ export class WorkspaceShell {
     if (viewMode === 'LUNAR' || viewMode === 'CISLUNAR') {
       this._lastGlobeViewMode = viewMode;
     }
-    this.state.setState({ viewMode });
+    this.state.setState((prev) => ({
+      viewMode,
+      activeSurface:
+        viewMode === 'SURFACE'
+          ? SHELL_SURFACES.LUNAR_HORIZON
+          : prev.activeSurface === SHELL_SURFACES.LUNAR_HORIZON
+            ? SHELL_SURFACES.GLOBE
+            : prev.activeSurface,
+    }));
   }
 
   async refreshGatewayHealth() {

@@ -1530,10 +1530,6 @@ body.left-collapsed .top-floating-bar {
 }
 
 body.lh-embedded .top-floating-bar {
-  top: 120px;
-}
-
-body.lh-embedded .top-floating-bar .brand-row {
   display: none;
 }
 
