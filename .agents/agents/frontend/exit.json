@@ -1,5 +1,5 @@
 {
-  "status": "DONE",
-  "summary": "Redesigned AI Report panel in src/interaction/aiReportPanel.css to match SpaceX Flight-Deck tokens (--hud-bg-elevated, --hud-bg-card, --hud-border, --hud-border-strong, backdrop-filter, --radius-xs, --sx-* semantic tint pills), typography (--font-sans, --font-mono, tabular-nums), and responsive drawer layout while preserving all report bindings and actions; verified npm run build passes.",
-  "task_id": "T-010"
+  "status": "AWAITING_REVIEW",
+  "task_id": "T-011",
+  "summary": "Added Main UI tool buttons (sites, layers, ai, dashboard) to embedded Surface rail posting lh:open-main-tool, handled lh:open-main-tool in src/main.js, and added Info & Telemetry rail tab (#panel-info) to Main UI; npm run build passed (CHG-FE-006, class: big)."
 }
