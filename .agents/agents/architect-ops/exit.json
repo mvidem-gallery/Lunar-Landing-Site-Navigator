@@ -1,0 +1,5 @@
+{
+  "status": "DONE",
+  "summary": "Consolidated services/ (report, trajectory, lunar-horizon, datatable, moon-3d), updated .gitmodules, .gitignore, vite.config.js, package.json, and scripts/gdrive_upload.mjs, moved docs to docs/, removed unused files, and logged backend path corrections in corrections.yaml.",
+  "task_id": "T-001"
+}

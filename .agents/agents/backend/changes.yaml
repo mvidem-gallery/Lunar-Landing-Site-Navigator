@@ -1,0 +1,6 @@
+changes:
+  - id: CHG-BE-001
+    class: big
+    branch: backend/unified-api-gateway
+    status: active
+    summary: Build unified Node.js API gateway (server/), OpenAPI 3.0.3 contract, Vite integration, and resolve COR-OPS-001..005 service paths
