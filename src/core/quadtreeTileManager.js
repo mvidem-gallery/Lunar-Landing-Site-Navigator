@@ -1,11 +1,8 @@
 import * as THREE from 'three';
 import { MOON_CONFIG, MAP_LAYERS, LOD_CONFIG, VIEW_MODES } from '../config/constants.js';
 import { TileCache } from './tileCache.js';
-import { MoonPolarCapManager, POLAR_CAP_SURFACE_OFFSET } from './moonPolarCap.js';
 
 const OVERLAY_RADIUS_STEP = 0.00000015;
-const POLAR_PRUNE_ABS_LAT = 77.5;
-const POLAR_PRUNE_MAX_ZOOM = 3;
 
 function positiveMod(val, step) {
   if (!step || step <= 0) return 0;
@@ -218,7 +215,6 @@ export class QuadtreeTileManager {
     this._localCamPos = new THREE.Vector3();
 
     this.initRoots();
-    this.polarCaps = new MoonPolarCapManager(this, this.group);
   }
 
   setViewMode(mode) {
@@ -351,20 +347,8 @@ export class QuadtreeTileManager {
     return null;
   }
 
-  isNodeCoveredByPolarCap(node) {
-    if (!this.polarCaps) return false;
-    const northOpaque =
-      this.polarCaps.north.isBaseReady && Boolean(this.polarCaps.north.mesh?.visible);
-    if (northOpaque && node.latStart >= POLAR_PRUNE_ABS_LAT) return true;
-    const southOpaque =
-      this.polarCaps.south.isBaseReady && Boolean(this.polarCaps.south.mesh?.visible);
-    if (southOpaque && node.latEnd <= -POLAR_PRUNE_ABS_LAT) return true;
-    return false;
-  }
-
   canNodeSplit(node, camDist = this._lastCamDist) {
     if (this.isHighLodBlocked(camDist)) return false;
-    if (node.z >= POLAR_PRUNE_MAX_ZOOM && this.isNodeCoveredByPolarCap(node)) return false;
 
     const layer = MAP_LAYERS[this.currentLayerId];
     if (!layer) return false;
@@ -453,33 +437,22 @@ export class QuadtreeTileManager {
       }
     }
 
-    const polarOffset = this.polarCaps ? this.polarCaps.getSurfaceOffsetForBounds(minLat, maxLat) : 0;
-    const baseOffset = found ? maxOffset : (this.maxVisibleSurfaceOffset || 0);
-    return Math.max(baseOffset, polarOffset);
+    return found ? maxOffset : (this.maxVisibleSurfaceOffset || 0);
   }
 
-  createTileMaterial(
-    texture,
-    isOverlay = false,
-    zoomLevel = 2,
-    isTransparent = false,
-    bounds = null,
-    options = {}
-  ) {
-    const polarFeather = Boolean(options && options.polarFeather);
+  createTileMaterial(texture, isOverlay = false, zoomLevel = 2, isTransparent = false, bounds = null) {
     const material = new THREE.MeshStandardMaterial({
       map: texture,
       bumpMap: texture,
       bumpScale: MOON_CONFIG.BUMP_SCALE * (isOverlay ? 0.25 : 0.4),
       roughness: 0.95,
       metalness: 0.0,
-      transparent: isTransparent || polarFeather,
-      depthWrite: !(isTransparent || polarFeather),
-      polygonOffset: isOverlay || polarFeather,
-      polygonOffsetFactor: polarFeather ? -2 : (isOverlay ? -1 : 0),
-      polygonOffsetUnits: polarFeather ? -2 : (isOverlay ? -zoomLevel : 0),
+      transparent: isTransparent,
+      depthWrite: !isTransparent,
+      polygonOffset: isOverlay,
+      polygonOffsetFactor: isOverlay ? -1 : 0,
+      polygonOffsetUnits: isOverlay ? -zoomLevel : 0,
     });
-    material.customProgramCacheKey = () => (polarFeather ? 'lunar-tile-polar-cap' : 'lunar-tile-eq');
 
     const lonStart = bounds ? bounds.lonStart : -180;
     const lonEnd = bounds ? bounds.lonEnd : 180;
@@ -489,7 +462,7 @@ export class QuadtreeTileManager {
     const subStepDeg = this.sharedUniforms.uGridSubStepDeg?.value ?? 5.0;
 
     const tileUniforms = {
-      uUseUvGrid: { value: !polarFeather && zoomLevel >= 6 },
+      uUseUvGrid: { value: zoomLevel >= 6 },
       uTileStart: { value: new THREE.Vector2(lonStart, latStart) },
       uTileSpan: { value: new THREE.Vector2(lonEnd - lonStart, latEnd - latStart) },
       uTileGridRem: {
@@ -623,12 +596,6 @@ export class QuadtreeTileManager {
            if (detailWeight > 0.01) {
              float micro = lunarMicroDetail(normalize(vLocalSpherePos));
              diffuseColor.rgb *= (1.0 + micro * 0.28 * detailWeight);
-           }${
-             polarFeather
-               ? `
-           float absLatDeg = abs(degrees(asin(clamp(normalize(vLocalSpherePos).y, -1.0, 1.0))));
-           diffuseColor.a *= smoothstep(74.0, 77.0, absLatDeg);`
-               : ''
            }`
         )
         .replace(
@@ -861,28 +828,10 @@ export class QuadtreeTileManager {
       }
     };
 
-    if (this.polarCaps) {
-      this.polarCaps.update(this._camDir, camDist, horizonCos, this._frustum, highLodBlocked);
-      if (this.polarCaps.north.mesh?.visible || this.polarCaps.south.mesh?.visible) {
-        this.maxVisibleSurfaceOffset = Math.max(
-          this.maxVisibleSurfaceOffset,
-          POLAR_CAP_SURFACE_OFFSET
-        );
-      }
-    }
-
     for (const root of this.roots) {
       traverse(root);
     }
 
     return highestVisibleZoom;
-  }
-
-  dispose() {
-    this.clearRoots();
-    if (this.polarCaps) {
-      this.polarCaps.dispose();
-      this.polarCaps = null;
-    }
   }
 }

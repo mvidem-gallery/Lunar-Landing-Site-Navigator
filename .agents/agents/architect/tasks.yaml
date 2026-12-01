@@ -246,6 +246,21 @@ tasks:
       - "In `src/core/moonPolarCap.js`: remove unnecessary `this.mesh.material.needsUpdate = true` calls, set `DETAIL_CANVAS_SIZE = 1024`, `RADIAL_SEGMENTS = 16`, `ANGULAR_SEGMENTS = 72`, `anisotropy = 4`, replace unbounded per-tile `<canvas>` map with a bounded LRU cache (max 64 entries) of `ImageBitmap`s (properly closed on eviction/dispose) or compressed entries, skip `_compositeDetailCanvas()` when no new tiles were added, and throttle/debounce `_requestDetail()` (~180ms) while panning."
       - "Verify `npm run build` succeeds with zero errors."
 
+  - id: T-022
+    owner: frontend
+    status: done
+    title: Remove MoonPolarCap polar surface changes (T-020/T-021) and restore QuadtreeTileManager & imagery.js to pre-T-020 state
+    branch: frontend/revert-moon-polar-caps
+    targets:
+      - src/core/moonPolarCap.js
+      - src/core/quadtreeTileManager.js
+      - src/lunar-horizon/imagery.js
+    depends_on: []
+    acceptance:
+      - "Delete `src/core/moonPolarCap.js`."
+      - "Restore `src/core/quadtreeTileManager.js` and `src/lunar-horizon/imagery.js` to their exact pre-`T-020` state (`2b68e3070fbf845651ff680742a3d47d1bbcbf23`) without affecting SurfaceViewport or any earlier features."
+      - "Verify `npm run build` succeeds with zero errors."
+
   - id: T-018
     owner: frontend
     status: done
