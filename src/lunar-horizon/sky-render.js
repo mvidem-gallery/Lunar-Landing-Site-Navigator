@@ -1,6 +1,6 @@
-import * as THREE from './three.js?v=terrain-v3';
-import { earthTextureBasis, equatorialVector, lunarSkyBasis } from './sky.js?v=sky-v1';
-import { direction, dot, D } from './math.js?v=orbit-v1';
+import * as THREE from 'three';
+import { earthTextureBasis, equatorialVector, lunarSkyBasis } from './sky.js';
+import { direction, dot, D } from './math.js';
 
 const GUIDE_RADIUS = 1050000;
 const MAX_ARC_POINTS = 65;
@@ -68,7 +68,7 @@ export function createSkyVisuals(scene, enabled) {
   let hasEarthOrientation = false;
   if (enabled) {
     new THREE.TextureLoader().load(
-      './earth-blue-marble.webp',
+      '/lunar-horizon/earth-blue-marble.webp',
       (texture) => {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.wrapS = THREE.RepeatWrapping;
@@ -271,7 +271,7 @@ export function createSkyVisuals(scene, enabled) {
 
 async function loadStars(frame) {
   try {
-    const response = await fetch('./stars-hyg.bin?v=mag73');
+    const response = await fetch('/lunar-horizon/stars-hyg.bin?v=mag73');
     if (!response.ok) return;
     const table = new DataView(await response.arrayBuffer());
     if (table.byteLength % 5) return;

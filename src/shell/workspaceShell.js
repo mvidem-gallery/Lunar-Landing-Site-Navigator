@@ -26,34 +26,9 @@ export class WorkspaceShell {
   }
 
   /**
-   * Registers the embedded surface & analytics modals with the shell state.
+   * Registers the analytics dashboard modal with the shell state.
    */
-  registerModals({ lunarHorizonModal = null, dashboardModal = null } = {}) {
-    if (lunarHorizonModal) {
-      const prevOnOpen = lunarHorizonModal.onOpenCallback;
-      const prevOnClose = lunarHorizonModal.onCloseCallback;
-
-      lunarHorizonModal.onOpen((targetData) => {
-        this.state.setState({
-          activeSurface: SHELL_SURFACES.LUNAR_HORIZON,
-          viewMode: 'SURFACE',
-        });
-        prevOnOpen?.(targetData);
-      });
-      lunarHorizonModal.onClose((targetData) => {
-        this.state.setState((prev) => ({
-          activeSurface: dashboardModal?.isOpen
-            ? SHELL_SURFACES.DATATABLE
-            : SHELL_SURFACES.GLOBE,
-          viewMode:
-            prev.viewMode === 'SURFACE'
-              ? this._lastGlobeViewMode || 'LUNAR'
-              : prev.viewMode,
-        }));
-        prevOnClose?.(targetData);
-      });
-    }
-
+  registerModals({ dashboardModal = null } = {}) {
     if (dashboardModal) {
       const prevOnOpen = dashboardModal.onOpenCallback;
       const prevOnClose = dashboardModal.onCloseCallback;
@@ -63,11 +38,12 @@ export class WorkspaceShell {
         prevOnOpen?.(opts);
       });
       dashboardModal.onClose(() => {
-        this.state.setState({
-          activeSurface: lunarHorizonModal?.isOpen
-            ? SHELL_SURFACES.LUNAR_HORIZON
-            : SHELL_SURFACES.GLOBE,
-        });
+        this.state.setState((prev) => ({
+          activeSurface:
+            prev.viewMode === 'SURFACE'
+              ? SHELL_SURFACES.LUNAR_HORIZON
+              : SHELL_SURFACES.GLOBE,
+        }));
         prevOnClose?.();
       });
     }

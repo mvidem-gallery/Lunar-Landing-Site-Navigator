@@ -1,4 +1,4 @@
 {
   "status": "DONE",
-  "summary": "Reviewed and merged CHG-FE-009 (T-014): Spaceports (Cosmoports) tab with Trajectory API integration and interactive 3D Earth globe."
+  "summary": "Reviewed and merged T-015 (CHG-FE-010) and T-016 (CHG-BE-003): deleted standalone Surface iframe frontend and rebuilt Surface mode natively inside Main UI."
 }

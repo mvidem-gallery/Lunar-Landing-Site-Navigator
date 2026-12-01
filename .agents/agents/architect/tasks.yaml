@@ -149,3 +149,37 @@ tasks:
       - "Create `src/interaction/spaceportsPanel.js` (and `spaceportsPanel.css`) mounted in `#panel-spaceports`, fetching live cosmoports & rockets from `getTrajectoryCatalog()` (`GET /api/trajectory/catalog`), supporting search/country filter, `Auto (Compare All)`, cosmoport metadata (pads, lat/lon, azimuth/inclination limits, compatible rockets), and 'Use for Mission' / 'Apply & Recalculate Trajectory' actions integrated with `missionPanel`."
       - "Create `src/scene/earthSpaceportViewer.js` reusing `EarthBuilder.build()` (`src/core/earthBuilder.js`) + Three.js `OrbitControls` in `#spaceports-earth-viewport` (to the right of the left dock when `spaceports` tab is active), plotting every cosmoport on the 3D Earth surface at `(lat_deg, lon_deg)` aligned with Earth UV mapping, with bidirectional click-to-select and camera fly-to sync."
       - "Pause/cleanup animation loop when switching away from `spaceports` tab; match SpaceX Flight-Deck design tokens (`--hud-bg`, `--hud-border`, `--sx-blue`, `--font-sans`, `--font-mono`, `tabular-nums`) and verify `npm run build` succeeds."
+
+  - id: T-015
+    owner: frontend
+    status: done
+    title: Delete independent Surface iframe frontend and rebuild Surface mode natively inside Main UI
+    branch: frontend/native-surface-in-main-ui
+    targets:
+      - index.html
+      - src/style.css
+      - src/main.js
+      - src/interaction/uiController.js
+      - src/interaction/missionPanel.js
+      - src/scene/surfaceViewport.js
+      - src/lunar-horizon/
+    depends_on: []
+    acceptance:
+      - "Delete the standalone iframe frontend (`src/lunar-horizon/client/index.html`, `style.css`, `app.js`, `missions.js`, `src/lunar-horizon/lunarHorizonModal.js`, `lunarHorizonModal.css`) and remove all `postMessage` / `lh:*` iframe bridges from `src/main.js` and `src/interaction/uiController.js`."
+      - "Move/refactor the reusable 3D/math/terrain modules (`dem.js`, `imagery.js`, `lander.js`, `math.js`, `mission.js`, `sky-render.js`, `sky.js`, `terrain-mesh.js`, `terrain-worker.js`) into `src/lunar-horizon/` importing `three` from the project's `three` package and fetching `/lunar-horizon/*` assets & `/api/lunar-horizon/*` APIs."
+      - "Create `src/scene/surfaceViewport.js` rendering into `#surface-viewport` inside the Main UI when `VIEW_MODES.SURFACE` is active (pausing/hiding when in `LUNAR`, `CISLUNAR`, or `spaceports`), with drag-look, wheel FOV, lander/overview camera toggle, camera lift, relief lighting, Sun/Earth/Lander focus, and quick-switch mission points in `#surface-top-hud`."
+      - "Keep the shared left rail order identical (`missions`, `sites`, `spaceports`, `layers`, `info`, `ai`, `dashboard`) and place a Surface-mode `Surface Controls` (`surface-params`) rail tab at the bottom of the left rail (visible in `SURFACE` mode) for observer height, start/end window, dark limit, and horizon suitability."
+      - "Sync surface time/telemetry with `TimelineController` and `#panel-info` / `#telemetry-panel`; verify `npm run build` succeeds with zero errors."
+
+  - id: T-016
+    owner: backend
+    status: done
+    title: Remove standalone Lunar Horizon client HTML serving and update gateway tests
+    branch: backend/lunar-horizon-api-only
+    targets:
+      - server/services/lunar-horizon/middleware.mjs
+      - server/gateway.test.mjs
+    depends_on: []
+    acceptance:
+      - "Update `server/services/lunar-horizon/middleware.mjs` to remove `STATIC_CLIENT_FILES` and `client/index.html` serving while preserving `/api/lunar-horizon/*` (`ephemeris`, `terrain-detail`, `imagery`) and data/asset endpoints (`/lunar-horizon/global-dem.bin`, `/lunar-horizon/terrain.packed`, `/lunar-horizon/far.packed`, `/lunar-horizon/earth-blue-marble.webp`, `/lunar-horizon/stars-hyg.bin`)."
+      - "Update `server/gateway.test.mjs` to test `/lunar-horizon/stars-hyg.bin` or `/api/lunar-horizon/ephemeris` instead of `index.html`, and verify `node --test server/gateway.test.mjs` passes."

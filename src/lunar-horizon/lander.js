@@ -1,4 +1,4 @@
-import * as THREE from './three.js?v=terrain-v3';
+import * as THREE from 'three';
 
 export function createLander() {
   const lander = new THREE.Group();

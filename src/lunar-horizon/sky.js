@@ -1,4 +1,4 @@
-import { D, frame } from './math.js?v=orbit-v1';
+import { D, frame } from './math.js';
 
 const day = 86400000;
 const j2000 = Date.UTC(2000, 0, 1, 12);
