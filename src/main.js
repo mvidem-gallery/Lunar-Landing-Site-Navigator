@@ -395,6 +395,7 @@ async function bootstrap() {
     const surfaceViewport = new SurfaceViewport({
       container: document.getElementById('surface-viewport'),
       paramsContainer: document.getElementById('surface-params-slot'),
+      timelineContainer: document.getElementById('surface-timeline-mount'),
       onHudStateChange: (hud) => {
         uiController.updateSurfaceHud({
           ...hud,

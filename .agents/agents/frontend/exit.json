@@ -1,5 +1,7 @@
 {
-  "status": "DONE",
-  "summary": "Upgraded Earth 3D model quality across Trajectory (Cislunar) and Cosmoport (Spaceports) modes: increased sphere/atmosphere tessellation, added 16x anisotropy and shared Earth texture caching, sharpened continental normal-map relief and Fresnel ocean sun-glint, enhanced warm-gold city lights, cloud micro-detail/silver-lining, and Rayleigh/sunset halo shader, and shared crisp spectral starfield + polished pins/fly-to in EarthSpaceportViewer. npm run build passed.",
-  "task_id": "T-018"
+  "status": "AWAITING_REVIEW",
+  "task_id": "T-019",
+  "change_id": "CHG-FE-013",
+  "branch": "frontend/restore-surface-toolbar-and-timeline",
+  "summary": "Restored vertical Surface right-toolbar (#right-toolbar layout with compass, heading pill, and vertical button stack), bottom-dock CAM LIFT and loading progress pills in .bottom-top-row, and Surface SUN/EARTH visibility timeline (#surface-timeline-mount) wired to SurfaceViewport; npm run build passed with 0 errors."
 }
