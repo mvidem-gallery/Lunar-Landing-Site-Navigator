@@ -1,5 +1,5 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/fix-surface-ui-integration` (active)
+- **Prompt Integration Branch:** `prompt/fix-report-trajectory-ui-overlap` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
 - **Unreviewed Cap Status:** Backend `1/3` | Frontend `3/3`
