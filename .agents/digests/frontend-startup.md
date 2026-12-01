@@ -1,7 +1,7 @@
 # Frontend Startup Digest
 - **approved_contract_sha:** `null` (sync `.agents/packages/api-client/` to this SHA)
 - **latest_codegen_sha:** `null`
-- **Unreviewed Changes:** `2/3` (4th forces `AWAITING_REVIEW`)
+- **Unreviewed Changes:** `3/3` (4th forces `AWAITING_REVIEW`)
 
 ## Assigned Tasks
 - `T-012` [ready] (`frontend/unify-rail-tab-order`): Unify shared rail tab order across Main UI and Surface mode and move custom Surface tabs to bottom
