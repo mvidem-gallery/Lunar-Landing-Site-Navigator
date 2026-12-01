@@ -582,6 +582,143 @@ body.ai-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) 
   color: var(--text-secondary);
 }
 
+/* Info & Telemetry Drawer Tab (#panel-info) */
+.info-tab-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+
+.info-site-card {
+  padding: 9px 10px;
+  background: var(--hud-bg-card);
+  border: 1px solid var(--hud-border);
+  border-left: 2px solid var(--sx-blue);
+  border-radius: var(--radius-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-site-card--mission {
+  border-left-color: var(--sx-nominal);
+}
+
+.info-card-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--sx-blue-text);
+  text-transform: uppercase;
+}
+
+.info-site-card > strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.info-card-mono {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.info-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-metric-card {
+  padding: 9px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--hud-border);
+  background: var(--hud-bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info-metric-card--sun {
+  border-left: 2px solid var(--sx-warn);
+}
+
+.info-metric-card--earth {
+  border-left: 2px solid var(--sx-blue);
+}
+
+.info-metric-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.info-sun-icon {
+  color: var(--sx-warn);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.info-earth-icon {
+  color: var(--sx-blue-text);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.info-metric-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 2px 5px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hud-border);
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.info-metric-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.info-metric-row strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.info-source-note {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  border-top: 1px solid var(--hud-border);
+  padding-top: 9px;
+  margin-top: 2px;
+}
+
 /* Hamburger Quick Menu Popover (Map Overlays) */
 .hamburger-menu-btn {
   pointer-events: auto;

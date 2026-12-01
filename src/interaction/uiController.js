@@ -16,6 +16,7 @@ const TAB_TITLES = {
   missions: { title: 'Mission', badge: 'MISSION' },
   sites: { title: 'Landing Sites', badge: 'CATALOG' },
   layers: { title: 'Map Layers', badge: 'LAYERS' },
+  info: { title: 'Telemetry & Info', badge: 'METADATA' },
   ai: { title: 'Report', badge: 'DSS' },
 };
 
@@ -42,6 +43,7 @@ export class UIController {
       missions: document.getElementById('tab-missions'),
       sites: document.getElementById('tab-sites'),
       layers: document.getElementById('tab-layers'),
+      info: document.getElementById('panel-info'),
       ai: document.getElementById('tab-ai'),
     };
 
@@ -104,6 +106,18 @@ export class UIController {
     this.solarStatus = document.getElementById('solar-status');
     this.telemetryContent = document.getElementById('telemetry-content');
     this.rightMissionSummary = document.getElementById('right-mission-summary');
+
+    // Info tab (#panel-info)
+    this.infoDemResolutionEl = document.getElementById('info-dem-resolution');
+    this.infoMissionNameEl = document.getElementById('info-mission-name');
+    this.infoSiteNameEl = document.getElementById('info-site-name');
+    this.infoSiteCoordsEl = document.getElementById('info-site-coords');
+    this.infoMissionWindowEl = document.getElementById('info-mission-window');
+    this.infoSunSourceEl = document.getElementById('info-sun-source');
+    this.infoSunLatLonEl = document.getElementById('info-sun-latlon');
+    this.infoEphemUtcEl = document.getElementById('info-ephem-utc');
+    this.infoEarthLatLonEl = document.getElementById('info-earth-latlon');
+    this.infoEarthStatusEl = document.getElementById('info-earth-status');
 
     this.btsStatusIcon = document.getElementById('bts-status-icon');
     this.btsLat = document.getElementById('bts-lat');
@@ -795,6 +809,9 @@ export class UIController {
       this.activeLayerNameEl.textContent = info.title;
       this.activeLayerDescEl.textContent = info.desc;
     }
+    if (info && this.infoDemResolutionEl) {
+      this.infoDemResolutionEl.textContent = info.title;
+    }
   }
 
   onLayerChange(callback) {
@@ -1015,18 +1032,58 @@ export class UIController {
     }
   }
 
-  updateSolarInfo(data) {
+  updateInfoPanelMission(mission) {
+    if (this.infoMissionNameEl) {
+      this.infoMissionNameEl.textContent = mission?.name || 'No active mission';
+    }
+    const site = mission?.landingSite;
+    if (this.infoSiteNameEl) {
+      this.infoSiteNameEl.textContent = site?.name || '—';
+    }
+    if (this.infoSiteCoordsEl) {
+      this.infoSiteCoordsEl.textContent =
+        site && Number.isFinite(Number(site.lat)) && Number.isFinite(Number(site.lon))
+          ? formatCoords(Number(site.lat), Number(site.lon))
+          : '—';
+    }
+    if (this.infoMissionWindowEl) {
+      this.infoMissionWindowEl.textContent = mission?.flight?.landingDateIso
+        ? formatUtcCompact(mission.flight.landingDateIso)
+        : '—';
+    }
+  }
+
+  updateSolarInfo(data, date = null) {
     const sLonDir = data.subSolarLon >= 0 ? 'E' : 'W';
     const sLatDir = data.subSolarLat >= 0 ? 'N' : 'S';
     const eLonDir = data.subEarthLon >= 0 ? 'E' : 'W';
     const eLatDir = data.subEarthLat >= 0 ? 'N' : 'S';
+    const subSolarText = `${Math.abs(data.subSolarLat).toFixed(2)}°${sLatDir}, ${Math.abs(data.subSolarLon).toFixed(2)}°${sLonDir}`;
+    const subEarthText = `${Math.abs(data.subEarthLat).toFixed(2)}°${eLatDir}, ${Math.abs(data.subEarthLon).toFixed(2)}°${eLonDir}`;
 
     if (this.solarStatus) {
       this.solarStatus.innerHTML = `
         <div class="data-row"><span>Source:</span> <span class="data-val">${data.source}</span></div>
-        <div class="data-row"><span>Subsolar Point:</span> <span class="data-val">${Math.abs(data.subSolarLat).toFixed(2)}°${sLatDir}, ${Math.abs(data.subSolarLon).toFixed(2)}°${sLonDir}</span></div>
-        <div class="data-row"><span>Sub-Earth Point:</span> <span class="data-val val-accent">${Math.abs(data.subEarthLat).toFixed(2)}°${eLatDir}, ${Math.abs(data.subEarthLon).toFixed(2)}°${eLonDir}</span></div>
+        <div class="data-row"><span>Subsolar Point:</span> <span class="data-val">${subSolarText}</span></div>
+        <div class="data-row"><span>Sub-Earth Point:</span> <span class="data-val val-accent">${subEarthText}</span></div>
       `;
+    }
+
+    if (this.infoSunSourceEl) {
+      this.infoSunSourceEl.textContent = data.source || 'JPL Horizons';
+    }
+    if (this.infoSunLatLonEl) {
+      this.infoSunLatLonEl.textContent = subSolarText;
+    }
+    if (this.infoEarthLatLonEl) {
+      this.infoEarthLatLonEl.textContent = subEarthText;
+    }
+    if (this.infoEphemUtcEl && date instanceof Date && !Number.isNaN(date.getTime())) {
+      this.infoEphemUtcEl.textContent = formatUtcCompact(date.toISOString());
+    }
+    if (this.infoEarthStatusEl) {
+      const earthVisible = Math.abs(data.subEarthLon) <= 90;
+      this.infoEarthStatusEl.textContent = earthVisible ? 'Near-side direct LOS' : 'Libration limb';
     }
 
     if (this.btsStatusIcon) {
