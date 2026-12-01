@@ -1,5 +1,5 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/unify-rail-tab-order` (active)
+- **Prompt Integration Branch:** `prompt/main-info-3d-moon-trajectory` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
 - **Unreviewed Cap Status:** Backend `0/3` | Frontend `3/3`
@@ -10,10 +10,10 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- `T-012` (`frontend`, **ready**): Unify shared rail tab order across Main UI and Surface mode and move custom Surface tabs to bottom
+- None
 
 ## Ready to Launch in Parallel
-- `frontend` -> `T-012`: Unify shared rail tab order across Main UI and Surface mode and move custom Surface tabs to bottom
+- None
 
 ## Review SLA Queue (Backend)
 - None
