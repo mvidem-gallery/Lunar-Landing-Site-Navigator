@@ -1,4 +1,4 @@
 {
   "status": "DONE",
-  "summary": "Fixed timeline canvas stretching on dock/tab resize and tick label collisions/clipping (T-009) and merged into dev."
+  "summary": "Redesigned AI Report panel to match the SpaceX Flight-Deck design system (T-010) and merged into dev."
 }
