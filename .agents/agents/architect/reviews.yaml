@@ -29,3 +29,10 @@ reviews:
     patch_id: merged-to-main
     verdict: reviewed-ok
     summary: Surface HUD integration and mode-switch layout fixes already merged into main/dev.
+  - change_id: CHG-BE-002
+    role: backend
+    class: medium
+    commit_sha: 4830c9db66dabd174cdf83085e4b60e67fe8a165
+    patch_id: ddbd3a0fd8e066ae0276617da6988a67a2abbd1d
+    verdict: reviewed-ok
+    summary: Non-breaking verification and uninitialized-submodule diagnostics for report esbuild bridge and trajectory LWP runner (T-008).

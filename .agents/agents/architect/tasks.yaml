@@ -32,7 +32,7 @@ tasks:
 
   - id: T-008
     owner: backend
-    status: ready
+    status: done
     title: Verify report esbuild bridge and trajectory solver runner against initialized submodules
     branch: backend/verify-report-and-trajectory
     targets:

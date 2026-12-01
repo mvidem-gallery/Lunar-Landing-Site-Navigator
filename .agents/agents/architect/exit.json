@@ -1,0 +1,4 @@
+{
+  "status": "DONE",
+  "summary": "Resolved all 3 issues on prompt/fix-report-trajectory-ui-overlap: initialized report & trajectory submodules and built launch-window-prediction.exe (T-006), fixed Surface HUD & responsive header UI overlap (T-007), and verified report esbuild bridge & trajectory LWP runner with gateway tests (T-008)."
+}
