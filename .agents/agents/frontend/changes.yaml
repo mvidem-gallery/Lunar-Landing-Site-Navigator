@@ -14,3 +14,8 @@ changes:
     branch: frontend/fix-surface-ui-integration
     status: active
     summary: Remove surface loading window, fix mode-switch layout bugs (shellSurface reset, ai-tab-active, left-collapsed sync), and integrate surface HUD into main UI top-floating-bar
+  - id: CHG-FE-004
+    class: medium
+    branch: frontend/fix-timeline-resize-and-labels
+    status: active
+    summary: Add ResizeObserver on timeline trackWrapEl and guard major tick labels against left-edge clipping and horizontal collisions (non-breaking, non-structural bugfix for T-009)

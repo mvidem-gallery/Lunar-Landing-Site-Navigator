@@ -46,3 +46,17 @@ tasks:
       - "Verify `server/services/report/worker.mjs` `getReportCore()` successfully bundles `./src/lib/lunarTelemetryExtractor.ts` and `./src/lib/lunarMissionReport.ts` via `esbuild` without resolution errors."
       - "Verify `server/services/trajectory/service.mjs` `resolveLwpRunner()` resolves the built `launch-window-prediction.exe` (or `LWP_BIN`) cleanly, and ensure clear fallback/diagnostic behavior if submodules are uninitialized."
       - "Run `node --test server/gateway.test.mjs` and confirm all tests pass."
+
+  - id: T-009
+    owner: frontend
+    status: done
+    title: Fix timeline canvas stretching on dock/tab resize and prevent tick label collisions
+    branch: frontend/fix-timeline-resize-and-labels
+    targets:
+      - src/interaction/timelineController.js
+      - src/interaction/timelineController.css
+    depends_on: []
+    acceptance:
+      - "Add a `ResizeObserver` on `this.trackWrapEl` in `src/interaction/timelineController.js` (disconnected in `dispose()`) so collapsing/expanding the left dock or any container resize immediately re-sizes the canvas pixel buffer and re-renders crisply without horizontal stretching."
+      - "In `src/interaction/timelineController.js` `render()`, guard major tick labels against left-edge clipping (`x >= 0`) and horizontal collision with the previous label (`lastLabelRight` using `ctx.measureText(label).width + minGap`), and ensure `targetMinSpacingPx` / interval selection keeps labels readable across all spans (e.g. `180d`)."
+      - "Verify `npm run build` succeeds with zero errors."

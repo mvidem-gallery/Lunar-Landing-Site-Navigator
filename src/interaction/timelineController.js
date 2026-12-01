@@ -214,7 +214,20 @@ export class TimelineController {
       { passive: false }
     );
 
-    window.addEventListener('resize', () => this.render());
+    this._onWindowResize = () => this.render();
+    window.addEventListener('resize', this._onWindowResize);
+
+    if (typeof ResizeObserver !== 'undefined' && this.trackWrapEl) {
+      this._resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+            this.render();
+            break;
+          }
+        }
+      });
+      this._resizeObserver.observe(this.trackWrapEl);
+    }
 
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
@@ -424,9 +437,11 @@ export class TimelineController {
       { major: 7 * 86400 * 1000, minor: 86400 * 1000 }, // 7d / 1d
       { major: 14 * 86400 * 1000, minor: 2 * 86400 * 1000 }, // 14d / 2d
       { major: 30 * 86400 * 1000, minor: 5 * 86400 * 1000 }, // 30d / 5d
+      { major: 60 * 86400 * 1000, minor: 10 * 86400 * 1000 }, // 60d / 10d
+      { major: 90 * 86400 * 1000, minor: 15 * 86400 * 1000 }, // 90d / 15d
     ];
 
-    const targetMinSpacingPx = 155;
+    const targetMinSpacingPx = 175;
     for (const c of candidates) {
       const spacingPx = (c.major / this.spanMs) * widthPx;
       if (spacingPx >= targetMinSpacingPx) {
@@ -441,6 +456,7 @@ export class TimelineController {
     this.spanHintEl.textContent = this._formatSpanHint(this.spanMs);
 
     const rect = this.trackWrapEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     const width = Math.max(100, Math.floor(rect.width));
     const height = Math.max(40, Math.floor(rect.height));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -488,9 +504,11 @@ export class TimelineController {
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
 
+    let lastLabelRight = -Infinity;
+    const minGap = 14;
     for (let t = firstMajor; t <= endMs; t += major) {
       const x = ((t - startMs) / this.spanMs) * width;
-      if (x < -40 || x > width + 40) continue;
+      if (x < 0 || x > width) continue;
 
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
       ctx.beginPath();
@@ -498,8 +516,14 @@ export class TimelineController {
       ctx.lineTo(x, height - 6);
       ctx.stroke();
 
-      ctx.fillStyle = '#94a0b0';
-      ctx.fillText(this._formatTickLabel(t, major), x + 5, 5);
+      const label = this._formatTickLabel(t, major);
+      const labelX = x + 5;
+      const labelWidth = ctx.measureText(label).width;
+      if (labelX >= lastLabelRight) {
+        ctx.fillStyle = '#94a0b0';
+        ctx.fillText(label, labelX, 5);
+        lastLabelRight = labelX + labelWidth + minGap;
+      }
     }
 
     // У режимі траєкторії малюємо смугу фаз місії та маркерів подій на шкалі часу
@@ -593,6 +617,14 @@ export class TimelineController {
   dispose() {
     this.pause();
     clearTimeout(this._commitDebounceTimer);
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+      this._resizeObserver = null;
+    }
+    if (this._onWindowResize) {
+      window.removeEventListener('resize', this._onWindowResize);
+      this._onWindowResize = null;
+    }
     this.barEl?.remove();
   }
 }
