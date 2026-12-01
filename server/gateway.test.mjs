@@ -140,15 +140,17 @@ describe('Unified NASA Lunar API Gateway', () => {
     assert.match(html, /<!doctype html/i);
   });
 
-  it('GET /lunar-horizon redirects to /lunar-horizon/ and serves index.html', async () => {
-    const redirectRes = await fetch(`${baseUrl}/lunar-horizon`, { redirect: 'manual' });
-    assert.equal(redirectRes.status, 302);
-    assert.equal(redirectRes.headers.get('location'), '/lunar-horizon/');
+  it('GET /lunar-horizon/stars-hyg.bin and /api/lunar-horizon/ephemeris work without standalone HTML serving', async () => {
+    const starsRes = await fetch(`${baseUrl}/lunar-horizon/stars-hyg.bin`);
+    assert.equal(starsRes.status, 200);
+    assert.equal(starsRes.headers.get('content-type'), 'application/octet-stream');
+    const starsBuf = await starsRes.arrayBuffer();
+    assert.ok(starsBuf.byteLength > 0);
 
-    const indexRes = await fetch(`${baseUrl}/lunar-horizon/`);
-    assert.equal(indexRes.status, 200);
-    const html = await indexRes.text();
-    assert.match(html, /<!doctype html/i);
+    const ephemRes = await fetch(`${baseUrl}/api/lunar-horizon/ephemeris`);
+    assert.equal(ephemRes.status, 502);
+    const ephemBody = await ephemRes.json();
+    assert.match(ephemBody.error, /Check coordinates/i);
   });
 
   it('GET /api/unknown-route returns 404 JSON', async () => {

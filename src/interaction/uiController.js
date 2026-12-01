@@ -19,6 +19,7 @@ const TAB_TITLES = {
   layers: { title: 'Map Layers', badge: 'LAYERS' },
   info: { title: 'Telemetry & Info', badge: 'METADATA' },
   ai: { title: 'Report', badge: 'DSS' },
+  'surface-params': { title: 'Surface Controls', badge: 'SURFACE' },
 };
 
 const LAYER_DESCRIPTIONS = {
@@ -47,6 +48,7 @@ export class UIController {
       layers: document.getElementById('tab-layers'),
       info: document.getElementById('panel-info'),
       ai: document.getElementById('tab-ai'),
+      'surface-params': document.getElementById('panel-surface-params'),
     };
 
     this.topFloatingBar = document.getElementById('top-floating-bar');
@@ -207,18 +209,12 @@ export class UIController {
     this.viewModeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const rawMode = btn.dataset.viewMode;
-        if (rawMode === VIEW_MODES.SURFACE || rawMode === 'SURFACE_VIEW') {
-          if (this.surfaceModeCallback) {
-            this.surfaceModeCallback();
-          } else {
-            this.viewModeChangeCallback?.(VIEW_MODES.SURFACE);
-          }
-          return;
-        }
         const mode =
-          rawMode === VIEW_MODES.CISLUNAR || rawMode === 'CISLUNAR_VIEW'
-            ? VIEW_MODES.CISLUNAR
-            : VIEW_MODES.LUNAR;
+          rawMode === VIEW_MODES.SURFACE || rawMode === 'SURFACE_VIEW'
+            ? VIEW_MODES.SURFACE
+            : rawMode === VIEW_MODES.CISLUNAR || rawMode === 'CISLUNAR_VIEW'
+              ? VIEW_MODES.CISLUNAR
+              : VIEW_MODES.LUNAR;
         this.viewModeChangeCallback?.(mode);
       });
     });
@@ -635,12 +631,63 @@ export class UIController {
     });
   }
 
-  onSurfaceModeClick(callback) {
-    this.surfaceModeCallback = callback;
-  }
-
   onSurfaceQuickPointClick(callback) {
     this.surfaceQuickPointCallback = callback;
+  }
+
+  updateSurfaceTelemetry(telemetry) {
+    if (!telemetry) return;
+    const {
+      lat,
+      lon,
+      timeMs,
+      resolutionLabel,
+      sun,
+      earth,
+      incidenceDeg,
+      oneWaySec,
+      roundTripSec,
+    } = telemetry;
+
+    if (this.infoDemResolutionEl && resolutionLabel) {
+      this.infoDemResolutionEl.textContent = resolutionLabel;
+    }
+    if (this.infoViewportResEl && resolutionLabel) {
+      this.infoViewportResEl.textContent = resolutionLabel;
+    }
+    if (this.infoSunSourceEl) {
+      this.infoSunSourceEl.textContent = 'JPL HORIZONS';
+    }
+    if (this.infoEphemUtcEl && Number.isFinite(timeMs)) {
+      this.infoEphemUtcEl.textContent = `${formatUtcCompact(new Date(timeMs))} UTC`;
+    }
+    if (this.infoSunLatLonEl && sun) {
+      this.infoSunLatLonEl.textContent = `AZ ${sun.azDeg.toFixed(1)}° / EL ${sun.elDeg.toFixed(1)}°`;
+    }
+    if (this.infoEarthLatLonEl && earth) {
+      this.infoEarthLatLonEl.textContent = `AZ ${earth.azDeg.toFixed(1)}° / EL ${earth.elDeg.toFixed(1)}°`;
+    }
+    if (this.infoEarthStatusEl && earth) {
+      this.infoEarthStatusEl.textContent = earth.visible
+        ? `Visible · ${Math.round(earth.distanceKm).toLocaleString('en-GB')} km`
+        : 'Occluded by local terrain';
+    }
+    if (this.solarStatus && sun) {
+      this.solarStatus.textContent = `SUN ${sun.lit ? 'SUNLIT' : 'SHADOW'} (${sun.elDeg.toFixed(1)}°) · EARTH ${earth?.visible ? 'VISIBLE' : 'OCCLUDED'}`;
+    }
+    if (this.cameraStatus && Number.isFinite(lat) && Number.isFinite(lon)) {
+      this.cameraStatus.textContent = `SURFACE ${formatCoords(lat, lon)}`;
+    }
+    if (this.telemetryContent && sun && earth) {
+      this.telemetryContent.innerHTML = `
+        <div class="tele-row"><span>Site Coords</span><strong>${formatCoords(lat, lon)}</strong></div>
+        <div class="tele-row"><span>Sun Az / El</span><strong>${sun.azDeg.toFixed(1)}° / ${sun.elDeg.toFixed(1)}°</strong></div>
+        <div class="tele-row"><span>Solar Incidence</span><strong>${incidenceDeg.toFixed(1)}° (${sun.lit ? 'SUNLIT' : 'SHADOW'})</strong></div>
+        <div class="tele-row"><span>Earth Az / El</span><strong>${earth.azDeg.toFixed(1)}° / ${earth.elDeg.toFixed(1)}° (${earth.visible ? 'VISIBLE' : 'OCCLUDED'})</strong></div>
+        <div class="tele-row"><span>Earth Distance</span><strong>${Math.round(earth.distanceKm).toLocaleString('en-GB')} km</strong></div>
+        <div class="tele-row"><span>Light Delay</span><strong>${oneWaySec.toFixed(2)}s / ${roundTripSec.toFixed(2)}s</strong></div>
+      `;
+    }
   }
 
   updateSurfaceHud({ missionName, coordsText, dataBadge, fovText, points } = {}) {
@@ -698,16 +745,21 @@ export class UIController {
     const isCislunar = activeMode === VIEW_MODES.CISLUNAR;
     document.body.classList.toggle('cislunar-mode', isCislunar);
     document.body.classList.toggle('surface-mode', isSurface);
-    if (!isSurface) {
-      this.topFloatingBar?.classList.toggle('left-collapsed', this._isLeftCollapsed);
+    if (!isSurface && this._activeLeftTab === 'surface-params') {
+      this.setLeftTab('missions');
     }
+    this.topFloatingBar?.classList.toggle('left-collapsed', this._isLeftCollapsed);
     if (this.simpleTrajectoryBtn) {
       this.simpleTrajectoryBtn.hidden = !isCislunar;
       this.simpleTrajectoryBtn.setAttribute('aria-hidden', isCislunar ? 'false' : 'true');
     }
     if (this.infoViewModeEl) {
-      this.infoViewModeEl.textContent = activeMode;
-      this.infoViewModeEl.classList.toggle('is-active', isCislunar);
+      this.infoViewModeEl.textContent = isSurface
+        ? 'SURFACE_VIEW'
+        : isCislunar
+          ? 'CISLUNAR_VIEW'
+          : 'LUNAR_VIEW';
+      this.infoViewModeEl.classList.toggle('is-active', isCislunar || isSurface);
     }
     this.viewModeBtns.forEach((btn) => {
       const btnMode = btn.dataset.viewMode;
