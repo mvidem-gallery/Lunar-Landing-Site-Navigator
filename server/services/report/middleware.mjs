@@ -65,7 +65,10 @@ export function createReportMiddleware({
 
     workerReadyPromise = new Promise((resolve, reject) => {
       if (!fs.existsSync(reportRoot)) {
-        reject(new Error(`Report service directory not found: ${reportRoot}`));
+        workerReadyPromise = null;
+        const err = new Error(`Report service directory not found: ${reportRoot}`);
+        err.statusCode = 503;
+        reject(err);
         return;
       }
 

@@ -80,9 +80,29 @@ async function ensureReportDriveData() {
 
 let reportCorePromise = null;
 
+function getReportSourcePaths(reportRoot = REPORT_ROOT) {
+  return {
+    extractorPath: path.join(reportRoot, 'src', 'lib', 'lunarTelemetryExtractor.ts'),
+    reportLibPath: path.join(reportRoot, 'src', 'lib', 'lunarMissionReport.ts'),
+  };
+}
+
+function hasReportSubmoduleSources(reportRoot = REPORT_ROOT) {
+  const { extractorPath, reportLibPath } = getReportSourcePaths(reportRoot);
+  return fs.existsSync(extractorPath) && fs.existsSync(reportLibPath);
+}
+
 async function getReportCore() {
   if (!reportCorePromise) {
     reportCorePromise = (async () => {
+      if (!hasReportSubmoduleSources(REPORT_ROOT)) {
+        const err = new Error(
+          'Report submodule is not initialized (missing src/lib/lunarTelemetryExtractor.ts or src/lib/lunarMissionReport.ts). Run `git submodule update --init --recursive`.'
+        );
+        err.statusCode = 503;
+        throw err;
+      }
+
       const esbuildPath = require.resolve('esbuild', {
         paths: [PROJECT_ROOT, path.join(REPORT_ROOT, 'node_modules')],
       });
@@ -120,7 +140,10 @@ async function getReportCore() {
 
       const mod = await import(`${pathToFileURL(BUNDLED_MODULE_PATH).href}?v=${Date.now()}`);
       return mod;
-    })();
+    })().catch((err) => {
+      reportCorePromise = null;
+      throw err;
+    });
   }
   return reportCorePromise;
 }
@@ -315,6 +338,7 @@ function getHealthInfo() {
   return {
     ok: true,
     reportRoot: REPORT_ROOT,
+    submoduleInitialized: hasReportSubmoduleSources(REPORT_ROOT),
     hasOpenRouterKey: Boolean(process.env.OPENROUTER_API_KEY),
     synthesisModel: process.env.OPENROUTER_API_KEY
       ? process.env.OPENROUTER_SYNTHESIS_MODEL || DEFAULT_SYNTHESIS_MODEL
@@ -347,7 +371,7 @@ process.on('message', async (msg) => {
   } catch (err) {
     process.send?.({
       id,
-      statusCode: 500,
+      statusCode: err?.statusCode || 500,
       payload: { error: err?.message || 'REPORT_WORKER_FAILURE' },
     });
   }

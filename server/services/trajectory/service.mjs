@@ -78,35 +78,66 @@ function findExecutableOnPath(exeName) {
   return null;
 }
 
-export function resolveLwpRunner() {
-  const envBin = process.env.LWP_BIN?.trim();
+function findMainRepoRoot(projectRoot) {
+  const parent = path.dirname(projectRoot);
+  const parentName = path.basename(parent);
+  if (parentName === '.worktrees') {
+    return path.resolve(projectRoot, '..', '..');
+  }
+  const grandParent = path.dirname(parent);
+  if (parentName === 'worktrees' && path.basename(grandParent) === '.agents') {
+    return path.resolve(projectRoot, '..', '..', '..');
+  }
+  return null;
+}
+
+export function resolveLwpRunner({ lwpDir = LWP_DIR, env = process.env } = {}) {
+  const envBin = env.LWP_BIN?.trim();
   if (envBin && fs.existsSync(envBin)) {
     return {
       cmd: envBin,
       baseArgs: [],
-      cwd: LWP_DIR,
+      cwd: lwpDir,
       mode: 'env',
     };
   }
 
-  const releaseBin = path.join(LWP_DIR, 'target', 'release', BIN_NAME);
-  if (fs.existsSync(releaseBin)) {
-    return {
-      cmd: releaseBin,
-      baseArgs: [],
-      cwd: LWP_DIR,
-      mode: 'release',
-    };
+  const candidateDirs = [lwpDir];
+  if (lwpDir === LWP_DIR) {
+    const mainRepoRoot = findMainRepoRoot(PROJECT_ROOT);
+    if (mainRepoRoot && mainRepoRoot !== PROJECT_ROOT) {
+      candidateDirs.push(
+        path.join(
+          mainRepoRoot,
+          'services',
+          'trajectory',
+          'Lunar-Window-Navigator',
+          'launch-window-prediction'
+        )
+      );
+    }
   }
 
-  const debugBin = path.join(LWP_DIR, 'target', 'debug', BIN_NAME);
-  if (fs.existsSync(debugBin)) {
-    return {
-      cmd: debugBin,
-      baseArgs: [],
-      cwd: LWP_DIR,
-      mode: 'debug',
-    };
+  for (const dir of candidateDirs) {
+    const releaseBin = path.join(dir, 'target', 'release', BIN_NAME);
+    if (fs.existsSync(releaseBin)) {
+      return {
+        cmd: releaseBin,
+        baseArgs: [],
+        cwd: fs.existsSync(lwpDir) ? lwpDir : dir,
+        mode: 'release',
+      };
+    }
+
+    const debugBin = path.join(dir, 'target', 'debug', BIN_NAME);
+    if (fs.existsSync(debugBin)) {
+      return {
+        cmd: debugBin,
+        baseArgs: [],
+        cwd: fs.existsSync(lwpDir) ? lwpDir : dir,
+        mode: 'debug',
+      };
+    }
   }
 
   const pathBin = findExecutableOnPath(BIN_NAME);
@@ -114,13 +145,17 @@ export function resolveLwpRunner() {
     return {
       cmd: pathBin,
       baseArgs: [],
-      cwd: LWP_DIR,
+      cwd: lwpDir,
       mode: 'path',
     };
   }
 
+  if (env.LWP_DISABLE_CARGO_FALLBACK === '1') {
+    return null;
+  }
+
   const homeCargo = path.join(
-    process.env.USERPROFILE || process.env.HOME || '',
+    env.USERPROFILE || env.HOME || '',
     '.cargo',
     'bin',
     CARGO_BIN_NAME
@@ -128,11 +163,11 @@ export function resolveLwpRunner() {
   const cargoCmd =
     (homeCargo && fs.existsSync(homeCargo) ? homeCargo : null) ||
     findExecutableOnPath(CARGO_BIN_NAME);
-  if (cargoCmd && fs.existsSync(path.join(LWP_DIR, 'Cargo.toml'))) {
+  if (cargoCmd && fs.existsSync(path.join(lwpDir, 'Cargo.toml'))) {
     return {
       cmd: cargoCmd,
       baseArgs: ['run', '--quiet', '--release', '--'],
-      cwd: LWP_DIR,
+      cwd: lwpDir,
       mode: 'cargo',
     };
   }
@@ -928,14 +963,15 @@ export async function runLwpApi(
 
   const runner = resolveLwpRunner();
   if (!runner) {
-    throw new TrajectoryServiceError(
-      'Trajectory solver binary is not built yet. Build launch-window-prediction (`cargo build --release` in trajectory/Lunar-Window-Navigator/launch-window-prediction) or set LWP_BIN.',
-      {
-        statusCode: 503,
-        code: 'binary_not_built',
-        details: { lwpDir: LWP_DIR },
-      }
-    );
+    const submoduleInitialized = fs.existsSync(path.join(LWP_DIR, 'Cargo.toml'));
+    const message = submoduleInitialized
+      ? 'Trajectory solver binary is not built yet. Build launch-window-prediction (`cargo build --release` in services/trajectory/Lunar-Window-Navigator/launch-window-prediction) or set LWP_BIN.'
+      : 'Trajectory submodule is not initialized. Run `git submodule update --init --recursive` and build services/trajectory/Lunar-Window-Navigator/launch-window-prediction, or set LWP_BIN.';
+    throw new TrajectoryServiceError(message, {
+      statusCode: 503,
+      code: 'binary_not_built',
+      details: { lwpDir: LWP_DIR, submoduleInitialized },
+    });
   }
 
   const fullArgs = [...runner.baseArgs, 'api', '--jobs-dir', jobsDir, ...apiArgs];
