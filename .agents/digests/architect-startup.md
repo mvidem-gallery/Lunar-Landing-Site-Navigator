@@ -1,5 +1,5 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/fix-timeline-resize-and-labels` (active)
+- **Prompt Integration Branch:** `prompt/redesign-ai-report` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
 - **Unreviewed Cap Status:** Backend `0/3` | Frontend `1/3`
@@ -10,10 +10,10 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- `T-009` (`frontend`, **ready**): Fix timeline canvas stretching on dock/tab resize and prevent tick label collisions
+- None
 
 ## Ready to Launch in Parallel
-- `frontend` -> `T-009`: Fix timeline canvas stretching on dock/tab resize and prevent tick label collisions
+- None
 
 ## Review SLA Queue (Backend)
 - None
