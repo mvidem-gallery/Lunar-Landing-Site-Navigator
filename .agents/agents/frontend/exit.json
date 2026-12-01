@@ -1,5 +1,5 @@
 {
-  "status": "AWAITING_REVIEW",
-  "summary": "Deleted standalone Surface iframe frontend and rebuilt Surface mode natively inside Main UI (CHG-FE-010). Vite transformed all 72 modules; writeBundle awaits Backend T-016 removal of STATIC_CLIENT_FILES copy in server/services/lunar-horizon/middleware.mjs.",
-  "task_id": "T-015"
+  "status": "DONE",
+  "summary": "Completed T-017: added collapsible header arrow button to .surface-viewport-toolbar in SurfaceViewport/style.css, auto-selected missionPanel.setDetailTab('surface') on entering VIEW_MODES.SURFACE in main.js, added SURFACE SIM PARAMETERS quick button in MissionPanel SURFACE subtab, and verified npm run build succeeds.",
+  "task_id": "T-017"
 }

@@ -49,3 +49,8 @@ changes:
     branch: frontend/native-surface-in-main-ui
     status: active
     summary: Delete standalone Surface iframe frontend and rebuild Surface mode natively inside Main UI with SurfaceViewport, Surface Controls tab, and Timeline/Info telemetry sync (T-015)
+  - id: CHG-FE-011
+    class: medium
+    branch: frontend/surface-mission-controls-placement
+    status: active
+    summary: Add collapsible header arrow to Surface right toolbar, auto-select Surface subtab on entering Surface mode, and add Surface Sim Parameters quick button in MissionPanel (non-breaking, non-structural UI update for T-017)
