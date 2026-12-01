@@ -1,0 +1,48 @@
+tasks:
+  - id: T-006
+    owner: architect-ops
+    status: done
+    title: Initialize report & trajectory git submodules and build launch-window-prediction release binary
+    branch: architect-ops/init-submodules-and-lwp
+    targets:
+      - services/report/lunar-report-dss
+      - services/trajectory/Lunar-Window-Navigator/launch-window-prediction
+    depends_on: []
+    acceptance:
+      - "Run `git submodule update --init --recursive` in the main repository (`C:/Users/kolya/code/other/projects/nasa`) and in `.worktrees/backend` / `.worktrees/architect` so `services/report/lunar-report-dss/src/lib/lunarTelemetryExtractor.ts`, `lunarMissionReport.ts`, and `services/trajectory/Lunar-Window-Navigator/launch-window-prediction/Cargo.toml` are present on disk."
+      - "Install any missing Node dependencies inside `services/report/lunar-report-dss` (if it has its own `package.json` and missing `node_modules`)."
+      - "Build `launch-window-prediction` in release mode (`cargo build --release` inside `services/trajectory/Lunar-Window-Navigator/launch-window-prediction`) in the main repo and ensure `target/release/launch-window-prediction.exe` exists and responds to `--help` or `api --help`."
+      - "Verify `npm run build` succeeds."
+
+  - id: T-007
+    owner: frontend
+    status: done
+    title: Fix Surface HUD overlap in embedded lunar-horizon and responsive header width in main UI
+    branch: frontend/fix-ui-overlap
+    targets:
+      - src/lunar-horizon/client/index.html
+      - src/lunar-horizon/client/style.css
+      - src/lunar-horizon/client/app.js
+      - src/style.css
+    depends_on: []
+    acceptance:
+      - "In `src/lunar-horizon/client/index.html`, synchronously add `lh-embedded` to `<body>` (or `<html>`) before first paint whenever `location.search` contains `embed=1` or `window.self !== window.top`, and bump cache-busting query params (`?v=flightdeck-v4`) on `style.css` and `app.js` so the iframe's `#top-floating-bar` never renders or overlaps `#surface-top-hud` in the parent shell."
+      - "In `src/style.css`, remove/adjust the rigid `width: 392px` on `.top-floating-bar` (use flexible `width: auto; max-width: ...` or wrapping) so `.brand-row`, `API 6 SVC`, `.view-mode-switcher`, and `#surface-top-hud` never clip or overlap on narrower viewports when the left dock is open."
+      - "Verify `npm run build` succeeds with zero errors."
+
+  - id: T-008
+    owner: backend
+    status: done
+    title: Verify report esbuild bridge and trajectory solver runner against initialized submodules
+    branch: backend/verify-report-and-trajectory
+    targets:
+      - server/services/report/worker.mjs
+      - server/services/report/middleware.mjs
+      - server/services/trajectory/service.mjs
+      - server/gateway.test.mjs
+    depends_on:
+      - T-006
+    acceptance:
+      - "Verify `server/services/report/worker.mjs` `getReportCore()` successfully bundles `./src/lib/lunarTelemetryExtractor.ts` and `./src/lib/lunarMissionReport.ts` via `esbuild` without resolution errors."
+      - "Verify `server/services/trajectory/service.mjs` `resolveLwpRunner()` resolves the built `launch-window-prediction.exe` (or `LWP_BIN`) cleanly, and ensure clear fallback/diagnostic behavior if submodules are uninitialized."
+      - "Run `node --test server/gateway.test.mjs` and confirm all tests pass."
