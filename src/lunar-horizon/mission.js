@@ -1,4 +1,4 @@
-import {D, direction, dot, horizonAt} from './math.js?v=terrain-v3';
+import { D, direction, dot, horizonAt } from './math.js';
 
 export const DAY = 86400000;
 export const MINUTE = 60000;

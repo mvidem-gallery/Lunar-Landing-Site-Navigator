@@ -1,7 +1,7 @@
-import {imageryProjection, imageryCoordinates} from './imagery.js?v=terrain-v3';
-import {R, D, project, frame, sample} from './math.js?v=terrain-v3';
-import {buildTerrainMesh} from './terrain-mesh.js?v=overview-v1';
-import {sampleGlobal, sampleDetail} from './dem.js?v=terrain-v3';
+import { imageryProjection, imageryCoordinates } from './imagery.js';
+import { R, D, project, frame, sample } from './math.js';
+import { buildTerrainMesh } from './terrain-mesh.js';
+import { sampleGlobal, sampleDetail } from './dem.js';
 
 let cachedGlobal = null;
 let cachedNear = null;

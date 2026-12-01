@@ -67,6 +67,14 @@
       aria-hidden="true"
     ></div>
 
+    <!-- Native 3D Lunar Surface Simulator Viewport -->
+    <div
+      id="surface-viewport"
+      class="surface-viewport"
+      aria-label="Lunar Surface Simulator 3D Viewport"
+      aria-hidden="true"
+    ></div>
+
     <!-- Left workspace: icon rail + expandable drawer -->
     <aside id="left-dock" class="left-dock">
       <nav id="left-rail" class="left-rail" aria-label="Tool Navigation">
@@ -155,6 +163,20 @@
         </div>
 
         <div class="rail-group">
+          <button
+            type="button"
+            class="rail-btn rail-btn--surface-only"
+            data-rail-tab="surface-params"
+            title="Surface Controls (Observer, Window &amp; Horizon Suitability)"
+            aria-label="Surface Controls"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+              <circle cx="9" cy="7" r="2" fill="currentColor" />
+              <circle cx="15" cy="12" r="2" fill="currentColor" />
+              <circle cx="11" cy="17" r="2" fill="currentColor" />
+            </svg>
+          </button>
           <button
             type="button"
             id="rail-ruler-btn"
@@ -438,6 +460,11 @@
               Reference frame: MOON_ME
             </div>
           </div>
+        </div>
+
+        <!-- Tab 6 (Surface Mode): Surface Controls -->
+        <div id="panel-surface-params" class="drawer-tab-pane">
+          <div id="surface-params-slot" class="drawer-slot-fill"></div>
         </div>
       </div>
     </aside>

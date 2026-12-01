@@ -1172,6 +1172,376 @@ body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-hor
 }
 
 /* ==================== INTEGRATED SURFACE SHELL ==================== */
+.rail-btn--surface-only {
+  display: none;
+}
+
+body.surface-mode .rail-btn--surface-only {
+  display: flex;
+}
+
+.surface-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  background: #030508;
+}
+
+body.surface-mode .surface-viewport {
+  display: block;
+}
+
+body.surface-mode #canvas-container {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.surface-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.surface-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.surface-canvas-host canvas:active {
+  cursor: grabbing;
+}
+
+.surface-sky-label {
+  position: absolute;
+  z-index: 8;
+  transform: translate(-50%, -100%);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: rgba(6, 10, 18, 0.82);
+  border: 1px solid var(--hud-border-strong);
+  color: #f4f7fa;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.surface-sky-label.below-disc {
+  transform: translate(-50%, 0);
+}
+
+.surface-sky-label .object-label-sub {
+  font-size: 8.5px;
+  color: var(--sx-blue-text);
+}
+
+.surface-viewport-toolbar {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.surface-compass-pill,
+.surface-tool-row,
+.surface-lift-row {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  backdrop-filter: blur(10px);
+}
+
+.surface-compass-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  padding: 5px 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-tool-btn {
+  appearance: none;
+  padding: 4px 7px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--hud-border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.surface-tool-btn:hover {
+  background: var(--hud-hover);
+  border-color: var(--hud-border-strong);
+  color: var(--text-primary);
+}
+
+.surface-tool-btn.active {
+  background: var(--sx-blue-soft);
+  border-color: var(--sx-blue);
+  color: #ffffff;
+}
+
+.surface-lift-label,
+.surface-lift-value {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-lift-value {
+  min-width: 46px;
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.surface-lift-slider {
+  width: 84px;
+  accent-color: var(--sx-blue);
+}
+
+.surface-webgl-notice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-align: center;
+  padding: 24px;
+}
+
+/* Surface Controls Drawer (#panel-surface-params) */
+.surface-params-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.surface-params-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius-xs);
+  background: var(--hud-bg-card);
+  border: 1px solid var(--hud-border);
+}
+
+.surface-params-header {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.surface-params-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.surface-params-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.surface-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.surface-field > span {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.surface-field input,
+.surface-field select {
+  width: 100%;
+  padding: 5px 7px;
+  border-radius: var(--radius-xs);
+  background: rgba(4, 7, 13, 0.72);
+  border: 1px solid var(--hud-border);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-params-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.surface-calc-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--sx-blue-soft);
+  border: 1px solid var(--sx-blue);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.surface-calc-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.surface-export-btn,
+.surface-mini-btn {
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--hud-border);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.surface-export-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.surface-progress-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-secondary);
+}
+
+.surface-progress-block progress {
+  width: 100%;
+  height: 4px;
+  accent-color: var(--sx-blue);
+}
+
+.surface-status-line {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.surface-suitability-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-radius: var(--radius-xs);
+  background: var(--hud-bg-card);
+  border: 1px solid var(--hud-border);
+}
+
+.surface-suitability-card[data-result="pass"] {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.surface-suitability-card[data-result="fail"] {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.surface-suitability-title {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.surface-suitability-meta {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-suitability-text {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.surface-totals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.surface-total-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 6px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--hud-border);
+}
+
+.surface-total-item span {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  color: var(--text-muted);
+}
+
+.surface-total-item strong {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
 body[data-shell-surface="lunar-horizon"] #top-floating-bar,
 body.surface-mode #top-floating-bar {
   z-index: 30;
@@ -1183,19 +1553,11 @@ body.surface-mode #top-floating-bar.left-collapsed {
   width: min(480px, max(0px, calc(100vw - var(--left-rail-width) - 100px)));
 }
 
-body[data-shell-surface="lunar-horizon"] #left-dock,
 body[data-shell-surface="lunar-horizon"] #right-toolbar,
-body[data-shell-surface="lunar-horizon"] #telemetry-panel,
-body[data-shell-surface="lunar-horizon"] #timeline-dock,
 body[data-shell-surface="lunar-horizon"] #ruler-panel,
-body[data-shell-surface="lunar-horizon"] #bottom-telemetry-strip,
 body[data-shell-surface="lunar-horizon"] #pick-coord-banner,
-body.surface-mode #left-dock,
 body.surface-mode #right-toolbar,
-body.surface-mode #telemetry-panel,
-body.surface-mode #timeline-dock,
 body.surface-mode #ruler-panel,
-body.surface-mode #bottom-telemetry-strip,
 body.surface-mode #pick-coord-banner {
   opacity: 0;
   visibility: hidden;

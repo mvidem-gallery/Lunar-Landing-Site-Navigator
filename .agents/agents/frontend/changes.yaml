@@ -44,3 +44,8 @@ changes:
     branch: frontend/spaceports-3d-earth-tab
     status: active
     summary: Add Spaceports (Cosmoports) rail tab, Trajectory API catalog panel (#panel-spaceports), and interactive 3D Earth globe (EarthSpaceportViewer) with bidirectional selection and MissionPanel integration (T-014)
+  - id: CHG-FE-010
+    class: big
+    branch: frontend/native-surface-in-main-ui
+    status: active
+    summary: Delete standalone Surface iframe frontend and rebuild Surface mode natively inside Main UI with SurfaceViewport, Surface Controls tab, and Timeline/Info telemetry sync (T-015)

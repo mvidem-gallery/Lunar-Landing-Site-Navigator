@@ -18,7 +18,7 @@ import { TimelineController } from './interaction/timelineController.js';
 import { AIReportPanel } from './interaction/aiReportPanel.js';
 import { SpaceportsPanel } from './interaction/spaceportsPanel.js';
 import { EarthSpaceportViewer } from './scene/earthSpaceportViewer.js';
-import { LunarHorizonModal } from './lunar-horizon/lunarHorizonModal.js';
+import { SurfaceViewport } from './scene/surfaceViewport.js';
 import { DashboardModal } from './datatable/dashboardModal.js';
 import { getTrajectoryJobResult as fetchTrajectoryJobResult } from './api/index.js';
 import { loadTrajectoryDoc } from './data/trajectoryStorage.js';
@@ -215,6 +215,47 @@ async function bootstrap() {
     });
 
     let lastGlobeViewMode = VIEW_MODES.LUNAR;
+    let currentAppMode = VIEW_MODES.LUNAR;
+    let activeSurfacePointKey = 'landing';
+
+    function buildSurfaceQuickPoints() {
+      const active = missionPanel?.getActiveMission?.();
+      if (!active) return [];
+      const points = [];
+      if (
+        active.landingSite &&
+        Number.isFinite(Number(active.landingSite.lat)) &&
+        Number.isFinite(Number(active.landingSite.lon))
+      ) {
+        points.push({
+          key: 'landing',
+          kind: 'landing',
+          badge: 'LND',
+          name: active.landingSite.name || 'Landing Site',
+          lat: Number(active.landingSite.lat),
+          lon: Number(active.landingSite.lon),
+          title: `${active.landingSite.name || 'Landing Site'} (${Number(active.landingSite.lat).toFixed(2)}°, ${Number(active.landingSite.lon).toFixed(2)}°)`,
+          active: activeSurfacePointKey === 'landing',
+        });
+      }
+      if (Array.isArray(active.points)) {
+        active.points.forEach((pt, idx) => {
+          if (!Number.isFinite(Number(pt?.lat)) || !Number.isFinite(Number(pt?.lon))) return;
+          const key = pt.id ? `pt:${pt.id}` : `pt:${idx}`;
+          points.push({
+            key,
+            kind: pt.kind === 'custom' ? 'custom' : 'waypoint',
+            badge: `W${idx + 1}`,
+            name: pt.name || `Point ${idx + 1}`,
+            lat: Number(pt.lat),
+            lon: Number(pt.lon),
+            title: `${pt.name || `Point ${idx + 1}`} (${Number(pt.lat).toFixed(2)}°, ${Number(pt.lon).toFixed(2)}°)`,
+            active: activeSurfacePointKey === key,
+          });
+        });
+      }
+      return points;
+    }
 
     function openSurfaceMode(targetData = null) {
       earthSpaceportViewer?.deactivate();
@@ -236,14 +277,17 @@ async function bootstrap() {
         };
       })();
 
-      const modalOptions = { leftCollapsed: uiController._isLeftCollapsed };
-      if (window.SurfaceRendererBridge && typeof window.SurfaceRendererBridge.open === 'function') {
-        window.SurfaceRendererBridge.open(resolved, modalOptions);
-      } else {
-        lunarHorizonModal.open(resolved, modalOptions);
-      }
+      currentAppMode = VIEW_MODES.SURFACE;
+      activeSurfacePointKey = targetData?.pointKey || 'landing';
+      timelineController?.pause();
       uiController.setViewModeUI(VIEW_MODES.SURFACE);
       workspaceShell.setViewMode(VIEW_MODES.SURFACE);
+      uiController.updateInfoPanelMission(active, celestialEnv.getTrajectoryInfo());
+      surfaceViewport.setMissionMeta({
+        missionName: resolved.missionName || active?.name || '',
+        pointName: resolved.pointName || '',
+      });
+      void surfaceViewport.activate(resolved);
     }
 
     function setViewMode(mode, options = {}) {
@@ -252,9 +296,9 @@ async function bootstrap() {
         return;
       }
 
-      const wasSurfaceOpen = lunarHorizonModal.isOpen;
+      const wasSurfaceOpen = currentAppMode === VIEW_MODES.SURFACE;
       if (wasSurfaceOpen) {
-        lunarHorizonModal.close({ silent: true });
+        surfaceViewport.deactivate();
       }
 
       const prevMode = wasSurfaceOpen ? VIEW_MODES.SURFACE : sceneManager.viewMode;
@@ -263,6 +307,7 @@ async function bootstrap() {
           ? VIEW_MODES.CISLUNAR
           : VIEW_MODES.LUNAR;
       lastGlobeViewMode = normalized;
+      currentAppMode = normalized;
 
       if (prevMode !== normalized && !options.silentTransition) {
         const activeMission = missionPanel?.getActiveMission();
@@ -344,66 +389,39 @@ async function bootstrap() {
     });
 
     const celestialTooltip = new CelestialTooltip();
-    const lunarHorizonModal = new LunarHorizonModal();
-    if (!window.SurfaceRendererBridge) {
-      window.SurfaceRendererBridge = lunarHorizonModal;
-    }
-    lunarHorizonModal.onOpen(() => {
-      uiController.setViewModeUI(VIEW_MODES.SURFACE);
-      workspaceShell.setViewMode(VIEW_MODES.SURFACE);
-    });
-    lunarHorizonModal.onClose((targetData) => {
-      const returnMode = lastGlobeViewMode || VIEW_MODES.LUNAR;
-      uiController.setViewModeUI(returnMode);
-      workspaceShell.setViewMode(returnMode);
-      uiController.topFloatingBar?.classList.toggle('left-collapsed', uiController._isLeftCollapsed);
-      const place = targetData?.pointName || targetData?.missionName || 'Landing Point';
-      uiController.showModeTransition({
-        fromLabel: 'SURFACE',
-        toLabel: returnMode === VIEW_MODES.CISLUNAR ? 'TRAJECTORY' : '3D MOON',
-        title: returnMode === VIEW_MODES.CISLUNAR ? 'RETURNING TO TRAJECTORY VIEW' : 'RETURNING TO 3D LUNAR GLOBE',
-        subtitle: `Detaching surface view (${place})`,
-        durationMs: 550,
-      });
-    });
-
-    window.addEventListener('message', (event) => {
-      if (event.origin !== window.location.origin) return;
-      if (event.data?.type === 'lh:left-collapsed' && lunarHorizonModal.isOpen) {
-        uiController.topFloatingBar?.classList.toggle('left-collapsed', Boolean(event.data.collapsed));
-      } else if (event.data?.type === 'lh:hud-state' && lunarHorizonModal.isOpen) {
-        uiController.updateSurfaceHud(event.data);
-      } else if (event.data?.type === 'lh:open-main-tool' && lunarHorizonModal.isOpen) {
-        const tool = event.data.tool;
-        if (tool === 'dashboard') {
-          openMissionDashboard();
-        } else if (
-          tool === 'sites' ||
-          tool === 'spaceports' ||
-          tool === 'layers' ||
-          tool === 'ai'
-        ) {
-          lastGlobeViewMode = VIEW_MODES.LUNAR;
-          lunarHorizonModal.close();
-          if (sceneManager.viewMode !== VIEW_MODES.LUNAR) {
-            setViewMode(VIEW_MODES.LUNAR);
-          }
-          uiController.setLeftCollapsed(false);
-          uiController.setLeftTab(tool);
+    const surfaceViewport = new SurfaceViewport({
+      container: document.getElementById('surface-viewport'),
+      paramsContainer: document.getElementById('surface-params-slot'),
+      onHudStateChange: (hud) => {
+        uiController.updateSurfaceHud({
+          ...hud,
+          points: buildSurfaceQuickPoints(),
+        });
+      },
+      onTelemetryChange: (telemetry) => {
+        if (currentAppMode === VIEW_MODES.SURFACE) {
+          uiController.updateSurfaceTelemetry(telemetry);
         }
-      }
+      },
+      onTimeChange: (date) => {
+        if (currentAppMode === VIEW_MODES.SURFACE && timelineController && date instanceof Date) {
+          currentSimulationDate = date;
+          timelineController.setDate(date, false);
+        }
+      },
     });
 
     uiController.onSurfaceQuickPointClick((key) => {
-      lunarHorizonModal.postMessage({ type: 'lh:select-point', key });
-    });
-
-    uiController.onSurfaceModeClick(() => {
-      if (lunarHorizonModal.isOpen) {
-        lunarHorizonModal.close();
-        return;
-      }
-      openSurfaceMode();
+      const points = buildSurfaceQuickPoints();
+      const targetPt = points.find((pt) => pt.key === key);
+      if (!targetPt) return;
+      activeSurfacePointKey = key;
+      uiController.updateSurfaceHud({ points: buildSurfaceQuickPoints() });
+      surfaceViewport.selectPoint({
+        lat: targetPt.lat,
+        lon: targetPt.lon,
+        pointName: targetPt.name,
+      });
     });
 
     const dashboardModal = new DashboardModal();
@@ -414,7 +432,7 @@ async function bootstrap() {
     dashboardModal.onClose(() => {
       uiController.setDashboardActiveUI(false);
     });
-    workspaceShell.registerModals({ lunarHorizonModal, dashboardModal });
+    workspaceShell.registerModals({ dashboardModal });
 
     let missionPanel = null;
     let aiReportPanel = null;
@@ -595,10 +613,6 @@ async function bootstrap() {
     }
 
     uiController.onTopMissionClick(() => {
-      if (lunarHorizonModal.isOpen) {
-        lunarHorizonModal.postMessage({ type: 'lh:open-missions' });
-        return;
-      }
       uiController.setLeftCollapsed(false);
       uiController.setLeftTab('missions');
       missionPanel?.openMissionList();
@@ -818,7 +832,10 @@ async function bootstrap() {
       if (!collapsed && tabName === 'ai') {
         aiReportPanel?.onTabActivated();
       }
-      if (tabName === 'spaceports' && !lunarHorizonModal.isOpen) {
+      if (tabName === 'spaceports') {
+        if (currentAppMode === VIEW_MODES.SURFACE) {
+          setViewMode(VIEW_MODES.LUNAR, { silentTransition: true });
+        }
         const viewer = ensureEarthSpaceportViewer();
         viewer?.activate();
         spaceportsPanel?.onTabActivated();
@@ -894,7 +911,7 @@ async function bootstrap() {
     });
 
     uiController.onFlyToSearch((lat, lon, zoom) => {
-      if (lunarHorizonModal.isOpen) {
+      if (currentAppMode === VIEW_MODES.SURFACE) {
         const active = missionPanel?.getActiveMission?.();
         openSurfaceMode({
           missionId: active?.id,
@@ -1119,6 +1136,11 @@ async function bootstrap() {
     }
 
     function previewSimulationTime(date) {
+      if (currentAppMode === VIEW_MODES.SURFACE) {
+        currentSimulationDate = date;
+        surfaceViewport.setTime(date);
+        return;
+      }
       if (isTrajectoryTimelineActive()) {
         setTrajectoryTimeFromDate(date);
         return;
@@ -1133,6 +1155,11 @@ async function bootstrap() {
 
     let activeCommitSeq = 0;
     async function commitSimulationTime(date) {
+      if (currentAppMode === VIEW_MODES.SURFACE) {
+        currentSimulationDate = date;
+        surfaceViewport.setTime(date);
+        return;
+      }
       if (isTrajectoryTimelineActive()) {
         setTrajectoryTimeFromDate(date);
         return;
