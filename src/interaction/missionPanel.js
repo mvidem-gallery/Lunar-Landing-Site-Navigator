@@ -2161,6 +2161,67 @@ export class MissionPanel {
     return mission.landingSite;
   }
 
+  getActiveSpaceportId() {
+    const mission = this.getActiveMission();
+    if (!mission) return null;
+    const gen = mission.modules?.generation;
+    return (
+      gen?.payload?.advanced?.spaceport ??
+      gen?.request?.spaceport ??
+      mission.trajectory?.meta?.spaceport ??
+      null
+    );
+  }
+
+  setActiveSpaceport(spaceportId, { recalculate = false } = {}) {
+    const nextId =
+      typeof spaceportId === 'string' && spaceportId.trim() ? spaceportId.trim() : null;
+    if (this._newMissionDraft) {
+      this._newMissionDraft.spaceport = nextId || '';
+    }
+    const mission = this.getActiveMission();
+    if (!mission) {
+      return { applied: false, recalculated: false, hasLandingSite: false, spaceportId: nextId };
+    }
+    mission.modules = mission.modules && typeof mission.modules === 'object' ? mission.modules : {};
+    mission.modules.generation =
+      mission.modules.generation && typeof mission.modules.generation === 'object'
+        ? mission.modules.generation
+        : {};
+    mission.modules.generation.payload =
+      mission.modules.generation.payload && typeof mission.modules.generation.payload === 'object'
+        ? mission.modules.generation.payload
+        : {};
+    mission.modules.generation.payload.advanced =
+      mission.modules.generation.payload.advanced &&
+      typeof mission.modules.generation.payload.advanced === 'object'
+        ? mission.modules.generation.payload.advanced
+        : {};
+    mission.modules.generation.payload.advanced.spaceport = nextId;
+    if (
+      mission.modules.generation.request &&
+      typeof mission.modules.generation.request === 'object'
+    ) {
+      mission.modules.generation.request.spaceport = nextId;
+    }
+
+    this._touchMission(mission);
+    this._persistState();
+    this.render();
+    this._notifyMissionChange({ reason: 'spaceport-updated' });
+
+    const canRecalc = Boolean(recalculate && mission.landingSite);
+    if (canRecalc) {
+      this._recalculateTrajectoryForMission(mission);
+    }
+    return {
+      applied: true,
+      recalculated: canRecalc,
+      hasLandingSite: Boolean(mission.landingSite),
+      spaceportId: nextId,
+    };
+  }
+
   cancelTrajectoryRecalculation() {
     if (!this._isRecalculatingTraj) return;
     this._recalcTrajAbort?.abort();

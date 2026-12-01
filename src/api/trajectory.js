@@ -22,6 +22,20 @@ function sleepAbortable(ms, signal) {
 }
 
 /**
+ * Returns rockets from the trajectory catalog compatible with the given spaceport ID.
+ */
+export function getCompatibleRocketsForSpaceport(spaceportId, rockets = []) {
+  if (!Array.isArray(rockets)) return [];
+  if (!spaceportId) return rockets;
+  return rockets.filter((rk) => {
+    const cfg = rk?.resolved?.config || rk;
+    if (cfg?.any_spaceport) return true;
+    const list = Array.isArray(cfg?.spaceports) ? cfg.spaceports : [];
+    return list.includes(spaceportId);
+  });
+}
+
+/**
  * Clears in-memory catalog and file-list caches (primarily for testing).
  */
 export function clearTrajectoryApiCache() {
