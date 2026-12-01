@@ -1,0 +1,5 @@
+{
+  "status": "DONE",
+  "summary": "Built unified Node.js API gateway (server/index.mjs) and service modules (server/services/assets, lunar-horizon, trajectory, report, datatable), integrated with vite.config.js via createGatewayVitePlugins(), defined OpenAPI 3.0.3 contract at .agents/contracts/openapi.yaml, resolved COR-OPS-001..005 service paths with thin legacy re-exports, and verified 9/9 gateway tests plus Vite production build.",
+  "task_id": "T-002"
+}

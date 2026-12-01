@@ -1,0 +1,708 @@
+openapi: 3.0.3
+info:
+  title: NASA Lunar Mission Unified API Gateway
+  version: 1.0.0
+  description: >
+    Unified OpenAPI 3.0.3 contract for the Moon 3D Illumination & Lunar Mission
+    API Gateway (`server/index.mjs`), consolidating Trajectory, Mission Report,
+    Lunar Horizon, Datatable, Assets/Google Drive, and external proxy endpoints.
+servers:
+  - url: http://127.0.0.1:3001
+    description: Standalone Node.js API Gateway
+  - url: http://localhost:5173
+    description: Vite Dev Server (integrated gateway middlewares)
+
+tags:
+  - name: Gateway
+    description: Gateway health and OpenAPI discovery
+  - name: Trajectory
+    description: Launch Window Prediction (LWP) catalog, job orchestration, and trajectory files
+  - name: Report
+    description: Lunar Mission Report DSS generation and health
+  - name: LunarHorizon
+    description: Lunar Horizon ephemeris, terrain detail, imagery, and packed polar DEM assets
+  - name: Datatable
+    description: Interactive Datatable dashboard static assets
+  - name: Assets
+    description: Google Drive backed static assets and LRO WAC tiles
+  - name: Proxies
+    description: External upstream proxies (JPL Horizons, OPM tiles)
+
+paths:
+  /api/health:
+    get:
+      tags: [Gateway]
+      summary: Gateway health check
+      operationId: getGatewayHealth
+      responses:
+        '200':
+          description: Gateway is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayHealthResponse'
+
+  /api/openapi.yaml:
+    get:
+      tags: [Gateway]
+      summary: Retrieve OpenAPI 3.0.3 contract YAML
+      operationId: getOpenApiSpec
+      responses:
+        '200':
+          description: OpenAPI YAML specification
+          content:
+            application/yaml:
+              schema:
+                type: string
+        '404':
+          description: Contract file not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayErrorResponse'
+
+  /api/trajectory/catalog:
+    get:
+      tags: [Trajectory]
+      summary: Get spaceports, rockets, and spacecraft catalog
+      operationId: getTrajectoryCatalog
+      responses:
+        '200':
+          description: Trajectory catalog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrajectoryCatalogResponse'
+        '500':
+          description: Service failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayErrorResponse'
+
+  /api/trajectory/files:
+    get:
+      tags: [Trajectory]
+      summary: List available local and Google Drive trajectory JSON files
+      operationId: listTrajectoryFiles
+      responses:
+        '200':
+          description: List of trajectory file summaries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrajectoryFilesResponse'
+
+  /api/trajectory/jobs:
+    post:
+      tags: [Trajectory]
+      summary: Submit a trajectory generation job
+      operationId: submitTrajectoryJob
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrajectoryJobSubmitRequest'
+      responses:
+        '200':
+          description: Synchronous job completed (when wait=true)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrajectoryJobResponse'
+        '202':
+          description: Asynchronous job accepted (when wait=false)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrajectoryJobResponse'
+        '400':
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayErrorResponse'
+        '413':
+          description: Request payload too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayErrorResponse'
+
+  /api/trajectory/jobs/{jobId}:
+    get:
+      tags: [Trajectory]
+      summary: Get trajectory job status
+      operationId: getTrajectoryJobStatus
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9_-]+$'
+      responses:
+        '200':
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrajectoryJobResponse'
+        '400':
+          description: Invalid job ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayErrorResponse'
+        '404':
+          description: Job not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayErrorResponse'
+
+  /api/trajectory/jobs/{jobId}/result:
+    get:
+      tags: [Trajectory]
+      summary: Get trajectory job result
+      operationId: getTrajectoryJobResult
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9_-]+$'
+        - name: part
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [summary, trajectory, log, output, all]
+            default: all
+      responses:
+        '200':
+          description: Job result payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrajectoryJobResultResponse'
+        '400':
+          description: Invalid job ID or result part
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayErrorResponse'
+
+  /api/mission-report:
+    get:
+      tags: [Report]
+      summary: Mission report worker health
+      operationId: getMissionReportRootHealth
+      responses:
+        '200':
+          description: Report worker health status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportHealthResponse'
+    post:
+      tags: [Report]
+      summary: Generate a Lunar Mission Report
+      operationId: generateMissionReport
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Generated mission report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissionReportResponse'
+        '400':
+          description: Invalid JSON payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportErrorResponse'
+        '413':
+          description: Request body too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportErrorResponse'
+
+  /api/mission-report/health:
+    get:
+      tags: [Report]
+      summary: Mission report worker health check
+      operationId: getMissionReportHealth
+      responses:
+        '200':
+          description: Report worker health status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportHealthResponse'
+
+  /lunar-horizon/api/ephemeris:
+    get:
+      tags: [LunarHorizon]
+      summary: Compute or fetch lunar ephemeris data
+      operationId: getLunarHorizonEphemeris
+      parameters:
+        - name: lat
+          in: query
+          schema:
+            type: number
+        - name: lon
+          in: query
+          schema:
+            type: number
+        - name: start
+          in: query
+          schema:
+            type: string
+        - name: stop
+          in: query
+          schema:
+            type: string
+        - name: step
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ephemeris JSON payload
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '502':
+          description: Ephemeris service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportErrorResponse'
+
+  /lunar-horizon/api/terrain-detail:
+    get:
+      tags: [LunarHorizon]
+      summary: Fetch high-resolution terrain detail patch
+      operationId: getLunarHorizonTerrainDetail
+      parameters:
+        - name: lat
+          in: query
+          schema:
+            type: number
+        - name: lon
+          in: query
+          schema:
+            type: number
+        - name: radiusKm
+          in: query
+          schema:
+            type: number
+      responses:
+        '200':
+          description: Terrain detail binary/JSON payload
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '502':
+          description: Terrain service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportErrorResponse'
+
+  /lunar-horizon/api/imagery:
+    get:
+      tags: [LunarHorizon]
+      summary: Fetch lunar imagery tile
+      operationId: getLunarHorizonImagery
+      parameters:
+        - name: z
+          in: query
+          schema:
+            type: integer
+        - name: x
+          in: query
+          schema:
+            type: integer
+        - name: y
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Imagery tile bytes
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '204':
+          description: Tile not available
+        '502':
+          description: Imagery service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportErrorResponse'
+
+  /api/lunar-horizon/ephemeris:
+    get:
+      tags: [LunarHorizon]
+      summary: Unified API alias for Lunar Horizon ephemeris
+      operationId: getUnifiedLunarHorizonEphemeris
+      parameters:
+        - name: lat
+          in: query
+          schema:
+            type: number
+        - name: lon
+          in: query
+          schema:
+            type: number
+      responses:
+        '200':
+          description: Ephemeris JSON payload
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /api/lunar-horizon/terrain-detail:
+    get:
+      tags: [LunarHorizon]
+      summary: Unified API alias for Lunar Horizon terrain detail
+      operationId: getUnifiedLunarHorizonTerrainDetail
+      responses:
+        '200':
+          description: Terrain detail payload
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+  /api/lunar-horizon/imagery:
+    get:
+      tags: [LunarHorizon]
+      summary: Unified API alias for Lunar Horizon imagery
+      operationId: getUnifiedLunarHorizonImagery
+      responses:
+        '200':
+          description: Imagery tile bytes
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+
+  /lunar-horizon/{assetName}:
+    get:
+      tags: [LunarHorizon]
+      summary: Fetch Lunar Horizon client, data, or packed polar DEM asset
+      operationId: getLunarHorizonAsset
+      parameters:
+        - name: assetName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Static or packed Lunar Horizon asset
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+
+  /datatable/:
+    get:
+      tags: [Datatable]
+      summary: Serve Datatable dashboard index
+      operationId: getDatatableIndex
+      responses:
+        '200':
+          description: Datatable HTML entry
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /tiles/lro_wac/{z}/{x}/{y}.jpg:
+    get:
+      tags: [Assets]
+      summary: Fetch LRO WAC lunar surface tile (local or Google Drive bundle)
+      operationId: getLroWacTile
+      parameters:
+        - name: z
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: x
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: y
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: JPEG tile image
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+
+  /trajectories/{fileName}:
+    get:
+      tags: [Assets]
+      summary: Fetch trajectory JSON asset (local or Google Drive)
+      operationId: getTrajectoryAsset
+      parameters:
+        - name: fileName
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Trajectory JSON document
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+  /api/horizons:
+    get:
+      tags: [Proxies]
+      summary: Proxy request to JPL Horizons API
+      operationId: proxyJplHorizons
+      responses:
+        '200':
+          description: Proxied JPL Horizons response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+
+components:
+  schemas:
+    GatewayHealthResponse:
+      type: object
+      required: [ok, service, timestamp, services]
+      properties:
+        ok:
+          type: boolean
+        service:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        services:
+          type: array
+          items:
+            type: string
+
+    GatewayErrorResponse:
+      type: object
+      required: [ok, error]
+      properties:
+        ok:
+          type: boolean
+          enum: [false]
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+
+    ReportErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    TrajectoryCatalogResponse:
+      type: object
+      required: [ok, available, source, api, spaceports, rockets, spacecraft]
+      properties:
+        ok:
+          type: boolean
+        available:
+          type: boolean
+        source:
+          type: string
+          enum: [lwp-api/1, toml-fallback]
+        api:
+          type: string
+        message:
+          type: string
+        spaceports:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        rockets:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        spacecraft:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+
+    TrajectoryFileSummary:
+      type: object
+      required: [fileName, url, source]
+      properties:
+        fileName:
+          type: string
+        url:
+          type: string
+        source:
+          type: string
+          enum: [local, drive]
+        createdUtc:
+          type: string
+          nullable: true
+        rocket:
+          type: string
+          nullable: true
+        spaceportName:
+          type: string
+          nullable: true
+        launchUtc:
+          type: string
+          nullable: true
+        touchdownUtc:
+          type: string
+          nullable: true
+        durationSec:
+          type: number
+          nullable: true
+        landingLatDeg:
+          type: number
+          nullable: true
+        landingLonDeg:
+          type: number
+          nullable: true
+        totalDeltaVKmS:
+          type: number
+          nullable: true
+
+    TrajectoryFilesResponse:
+      type: object
+      required: [ok, files]
+      properties:
+        ok:
+          type: boolean
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrajectoryFileSummary'
+
+    TrajectoryJobSubmitRequest:
+      type: object
+      additionalProperties: true
+      properties:
+        wait:
+          type: boolean
+          default: false
+        spaceport:
+          type: string
+        rocket:
+          type: string
+        spacecraft:
+          type: string
+        landing_lat_deg:
+          type: number
+        landing_lon_deg:
+          type: number
+        launch_window:
+          type: boolean
+
+    TrajectoryJobResponse:
+      type: object
+      required: [ok, api, job]
+      properties:
+        ok:
+          type: boolean
+        api:
+          type: string
+        request:
+          type: object
+          additionalProperties: true
+        job:
+          type: object
+          additionalProperties: true
+        summary:
+          type: object
+          additionalProperties: true
+
+    TrajectoryJobResultResponse:
+      type: object
+      required: [ok, api, job, part, data]
+      properties:
+        ok:
+          type: boolean
+        api:
+          type: string
+        job:
+          type: object
+          additionalProperties: true
+        part:
+          type: string
+          enum: [summary, trajectory, log, output, all]
+        data:
+          type: object
+          additionalProperties: true
+
+    ReportHealthResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        ok:
+          type: boolean
+        upstreamConfigured:
+          type: boolean
+
+    MissionReportResponse:
+      type: object
+      required: [report]
+      properties:
+        report:
+          type: object
+          additionalProperties: true
