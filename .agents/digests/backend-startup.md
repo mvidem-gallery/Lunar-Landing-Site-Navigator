@@ -1,14 +1,10 @@
 # Backend Startup Digest
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
-- **Unreviewed Changes:** `1/3` (4th forces `AWAITING_REVIEW`)
+- **Unreviewed Changes:** `0/3` (4th forces `AWAITING_REVIEW`)
 
 ## Assigned Tasks
-- `T-016` [ready] (`backend/lunar-horizon-api-only`): Remove standalone Lunar Horizon client HTML serving and update gateway tests
-  - Target / Integrate: `server/services/lunar-horizon/middleware.mjs`
-  - Target / Integrate: `server/gateway.test.mjs`
-  - Acceptance: Update `server/services/lunar-horizon/middleware.mjs` to remove `STATIC_CLIENT_FILES` and `client/index.html` serving while preserving `/api/lunar-horizon/*` (`ephemeris`, `terrain-detail`, `imagery`) and data/asset endpoints (`/lunar-horizon/global-dem.bin`, `/lunar-horizon/terrain.packed`, `/lunar-horizon/far.packed`, `/lunar-horizon/earth-blue-marble.webp`, `/lunar-horizon/stars-hyg.bin`).
-  - Acceptance: Update `server/gateway.test.mjs` to test `/lunar-horizon/stars-hyg.bin` or `/api/lunar-horizon/ephemeris` instead of `index.html`, and verify `node --test server/gateway.test.mjs` passes.
+- None
 
 ## Flagged Changes (Fix Required)
 - None
