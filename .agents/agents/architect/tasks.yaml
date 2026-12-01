@@ -219,7 +219,7 @@ tasks:
 
   - id: T-020
     owner: frontend
-    status: ready
+    status: done
     title: Fix Moon polar surface distortion with Polar Stereographic NASA LRO WAC caps
     branch: frontend/fix-moon-polar-surface-maps
     targets:
