@@ -1,8 +1,8 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/fix-report-trajectory-ui-overlap` (active)
+- **Prompt Integration Branch:** `prompt/fix-timeline-resize-and-labels` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
-- **Unreviewed Cap Status:** Backend `1/3` | Frontend `0/3`
+- **Unreviewed Cap Status:** Backend `0/3` | Frontend `0/3`
 
 ## Last Sub-Run Exit Signals
 - `backend`: **DONE** (task `T-008`) — Verified report esbuild bridge and trajectory LWP runner against initialized submodules, added worktree/uninitialized-submodule diagnostics and gateway tests (12/12 passing).
@@ -10,13 +10,13 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- `T-008` (`backend`, **ready**): Verify report esbuild bridge and trajectory solver runner against initialized submodules
+- None
 
 ## Ready to Launch in Parallel
-- `backend` -> `T-008`: Verify report esbuild bridge and trajectory solver runner against initialized submodules
+- None
 
 ## Review SLA Queue (Backend)
-- `CHG-BE-002` [medium] (`backend/verify-report-and-trajectory`): Non-breaking/non-structural verification and worktree/uninitialized-submodule diagnostics for report esbuild bridge and trajectory LWP runner (T-008)
+- None
 
 ## Review SLA Queue (Frontend)
 - None
