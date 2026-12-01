@@ -77,7 +77,7 @@ tasks:
 
   - id: T-011
     owner: frontend
-    status: ready
+    status: done
     title: Add Main UI tool buttons (AI Report, Sites, Layers, Dashboard) to Surface rail and add Info tab from Surface to Main UI
     branch: frontend/surface-rail-and-main-info-tab
     targets:
