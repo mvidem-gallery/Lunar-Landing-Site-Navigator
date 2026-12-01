@@ -1,5 +1,5 @@
 {
-  "status": "DONE",
-  "summary": "Unified top .rail-group button order across Main UI and Surface mode (missions, sites, layers, info/metadata, ai, dashboard), moved Surface params tab to bottom .rail-group above #about and #left-collapse-btn, removed .rail-divider, and verified npm run build.",
-  "task_id": "T-012"
+  "status": "AWAITING_REVIEW",
+  "task_id": "T-013",
+  "summary": "Extended Main UI #panel-info with 3D Moon & Viewport and Trajectory & Flight telemetry cards wired to existing UIController and main.js hooks; npm run build passed. Exiting with AWAITING_REVIEW due to 4 unreviewed changes (CHG-FE-004, CHG-FE-005, CHG-FE-007, CHG-FE-008)."
 }

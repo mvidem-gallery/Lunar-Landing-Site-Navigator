@@ -652,6 +652,14 @@ body.ai-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) 
   border-left: 2px solid var(--sx-blue);
 }
 
+.info-metric-card--viewport {
+  border-left: 2px solid var(--sx-blue);
+}
+
+.info-metric-card--trajectory {
+  border-left: 2px solid var(--sx-nominal);
+}
+
 .info-metric-title {
   display: flex;
   align-items: center;
@@ -671,8 +679,15 @@ body.ai-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) 
   line-height: 1;
 }
 
-.info-earth-icon {
+.info-earth-icon,
+.info-viewport-icon {
   color: var(--sx-blue-text);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.info-traj-icon {
+  color: var(--sx-nominal);
   font-size: 13px;
   line-height: 1;
 }
@@ -691,6 +706,12 @@ body.ai-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) 
   text-transform: uppercase;
 }
 
+.info-metric-badge.is-active {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: var(--sx-blue-text);
+}
+
 .info-metric-row {
   display: flex;
   align-items: baseline;
@@ -700,6 +721,10 @@ body.ai-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) 
   color: var(--text-secondary);
 }
 
+.info-metric-row--overlays {
+  align-items: center;
+}
+
 .info-metric-row strong {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -707,6 +732,35 @@ body.ai-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) 
   font-weight: 600;
   color: var(--text-primary);
   text-align: right;
+  max-width: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.info-overlay-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.info-overlay-pill {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--hud-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+}
+
+.info-overlay-pill.is-active {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--sx-blue-text);
 }
 
 .info-source-note {

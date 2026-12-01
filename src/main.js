@@ -296,6 +296,9 @@ async function bootstrap() {
       if (normalized === VIEW_MODES.LUNAR && latestTimelineEphemData) {
         applyEphemerisToScene(latestTimelineEphemData, currentSimulationDate);
       }
+      if (normalized === VIEW_MODES.LUNAR) {
+        uiController.updateInfoPanelTrajectoryState(null, celestialEnv.getTrajectoryInfo());
+      }
       sceneManager.setCislunarDistance(celestialEnv.getActiveCislunarDistance());
       sceneManager.setCislunarFigure(celestialEnv.getCislunarFigure(), { animate: false });
       sceneManager.setViewMode(normalized, options);
@@ -532,6 +535,8 @@ async function bootstrap() {
         missionTrajectoryLoadSeq += 1;
         currentLoadedTrajectoryKey = null;
         celestialEnv.clearTrajectory();
+        uiController.updateInfoPanelMission(missionPanel?.getActiveMission(), null);
+        uiController.updateInfoPanelTrajectoryState(null, null);
         return;
       }
 
@@ -566,6 +571,7 @@ async function bootstrap() {
             syncDates: syncFromMeta,
             overwriteSiteIfUnset,
           });
+          uiController.updateInfoPanelMission(missionPanel.getActiveMission(), info);
           aiReportPanel?.onMissionChanged({
             isTabOpen: uiController.getActiveLeftTab() === 'ai' && !uiController.isLeftCollapsed(),
           });
@@ -681,7 +687,7 @@ async function bootstrap() {
             timelineController.setDate(targetDate, true);
           }
         }
-        uiController.updateInfoPanelMission(mission);
+        uiController.updateInfoPanelMission(mission, celestialEnv.getTrajectoryInfo());
         aiReportPanel?.onMissionChanged({
           isTabOpen: uiController.getActiveLeftTab() === 'ai' && !uiController.isLeftCollapsed(),
         });
@@ -915,6 +921,7 @@ async function bootstrap() {
           trajEphem,
           Number.isFinite(phys.utcTimestampMs) ? new Date(phys.utcTimestampMs) : null
         );
+        uiController.updateInfoPanelTrajectoryState(phys, celestialEnv.getTrajectoryInfo());
       }
     });
 

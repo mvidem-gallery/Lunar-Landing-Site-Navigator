@@ -43,3 +43,31 @@ reviews:
     patch_id: f88aeb38c762a6285b2d203757b03eb1125ee107
     verdict: reviewed-ok
     summary: Added Main UI tool buttons (sites, layers, ai, dashboard) to embedded Surface rail with lh:open-main-tool postMessage handling and added live Info & Telemetry tab (#panel-info) to Main UI (T-011).
+  - change_id: CHG-FE-004
+    role: frontend
+    class: medium
+    commit_sha: c161cefa0ee3fab3402e6d34a8aaf50faa66e783
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Timeline ResizeObserver and tick label collision guards (T-009).
+  - change_id: CHG-FE-005
+    role: frontend
+    class: medium
+    commit_sha: c2decbd65c66a4b445d7587f5d5ee6cf3aeff06e
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: AI Report SpaceX Flight-Deck CSS redesign (T-010).
+  - change_id: CHG-FE-007
+    role: frontend
+    class: medium
+    commit_sha: 0de0d6fb13165346bac80f21b39b0ec34cacb3c7
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Unified shared rail tab order and moved Surface params tab to bottom rail group (T-012).
+  - change_id: CHG-FE-008
+    role: frontend
+    class: medium
+    commit_sha: f7fe7f35f2ec586d833f3e0475777ec43427e192
+    patch_id: d65bac50aba10b5c309236d928597508e94dddeb
+    verdict: reviewed-ok
+    summary: Extended Main UI #panel-info with 3D Moon & Viewport and Trajectory & Flight telemetry cards (T-013).
