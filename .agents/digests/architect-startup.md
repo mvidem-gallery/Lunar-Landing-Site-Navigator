@@ -1,5 +1,5 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/optimize-moon-polar-performance` (active)
+- **Prompt Integration Branch:** `prompt/revert-moon-polar-caps` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
 - **Unreviewed Cap Status:** Backend `0/3` | Frontend `1/3`
@@ -10,10 +10,10 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- `T-021` (`frontend`, **ready**): Optimize Moon polar visualization performance (prune EQ quadtree under opaque polar cap + optimize MoonPolarCap compositing)
+- None
 
 ## Ready to Launch in Parallel
-- `frontend` -> `T-021`: Optimize Moon polar visualization performance (prune EQ quadtree under opaque polar cap + optimize MoonPolarCap compositing)
+- None
 
 ## Review SLA Queue (Backend)
 - None
