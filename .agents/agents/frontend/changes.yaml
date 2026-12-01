@@ -1,0 +1,6 @@
+changes:
+  - id: CHG-FE-001
+    class: big
+    branch: frontend/unified-ui-shell
+    status: active
+    summary: Rebuild unified UI shell (src/shell/) and API client layer (src/api/) preserving 3D Moon design, integrated with index.html, src/main.js, and src/style.css

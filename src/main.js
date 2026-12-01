@@ -18,37 +18,14 @@ import { TimelineController } from './interaction/timelineController.js';
 import { AIReportPanel } from './interaction/aiReportPanel.js';
 import { LunarHorizonModal } from './lunar-horizon/lunarHorizonModal.js';
 import { DashboardModal } from './datatable/dashboardModal.js';
-import { fetchTrajectoryJobResult } from './data/trajectoryServiceClient.js';
+import { getTrajectoryJobResult as fetchTrajectoryJobResult } from './api/index.js';
 import { loadTrajectoryDoc } from './data/trajectoryStorage.js';
+import { BootLoader, WorkspaceShell } from './shell/index.js';
 import { MAP_LAYERS, TRAJECTORY_CONFIG, VIEW_MODES } from './config/constants.js';
 
 async function bootstrap() {
   const statusEl = document.getElementById('solar-status');
-  const bootLoaderEl = document.getElementById('app-boot-loader');
-  const bootProgressFillEl = document.getElementById('boot-loader-progress-fill');
-  const bootPctEl = document.getElementById('boot-loader-pct');
-  const bootStatusEl = document.getElementById('boot-loader-status');
-  const bootStartedAtMs = performance.now();
-  let maxBootPct = 12;
-  let bootDismissed = false;
-
-  function setBootProgress(pct, text = null) {
-    const clamped = Math.max(maxBootPct, Math.min(100, Math.round(pct)));
-    maxBootPct = clamped;
-    if (bootProgressFillEl) bootProgressFillEl.style.width = `${clamped}%`;
-    if (bootPctEl) bootPctEl.textContent = `${clamped}%`;
-    if (text && bootStatusEl) bootStatusEl.textContent = text;
-  }
-
-  function dismissBootLoader() {
-    if (bootDismissed || !bootLoaderEl) return;
-    bootDismissed = true;
-    setBootProgress(100, 'SYSTEM READY');
-    bootLoaderEl.classList.add('is-hidden');
-    setTimeout(() => {
-      bootLoaderEl.remove();
-    }, 480);
-  }
+  const bootLoader = new BootLoader({ minDisplayMs: 1400 });
 
   try {
     const container = document.getElementById('canvas-container');
@@ -57,8 +34,10 @@ async function bootstrap() {
     const celestialEnv = new CelestialEnvironment(sceneManager.scene);
     celestialEnv.setTrajectoryPlaying(false);
     const uiController = new UIController();
+    const workspaceShell = new WorkspaceShell({ uiController });
+    workspaceShell.startHealthPolling();
 
-    setBootProgress(18, 'LOADING LUNAR GEOMETRY & STARFIELD...');
+    bootLoader.setProgress(18, 'LOADING LUNAR GEOMETRY & STARFIELD...');
     const fontsReady =
       document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
 
@@ -69,7 +48,7 @@ async function bootstrap() {
     ]);
     sceneManager.scene.add(moonGroup);
     celestialEnv.setMoonGroup(moonGroup);
-    setBootProgress(42, 'INITIALIZING TELEMETRY & MISSION HUD...');
+    bootLoader.setProgress(42, 'INITIALIZING TELEMETRY & MISSION HUD...');
 
     const { baseMesh, uniforms, lodManager } = moonGroup.userData || {};
     const overlayManager = new VisualOverlayManager(uniforms, lightingSystem, moonGroup);
@@ -304,6 +283,7 @@ async function bootstrap() {
       sceneManager.setCislunarFigure(celestialEnv.getCislunarFigure(), { animate: false });
       sceneManager.setViewMode(normalized, effectiveOptions);
       uiController.setViewModeUI(normalized);
+      workspaceShell.setViewMode(normalized);
       if (normalized === VIEW_MODES.POINT) {
         uiController.updatePointViewHUD(sceneManager.getPointViewState());
       }
@@ -320,6 +300,7 @@ async function bootstrap() {
         applyEphemerisToScene(latestTimelineEphemData, currentSimulationDate);
       }
       uiController.setViewModeUI(mode);
+      workspaceShell.setViewMode(mode);
       missionPanel?.refreshViewState();
     });
 
@@ -423,6 +404,7 @@ async function bootstrap() {
     dashboardModal.onClose(() => {
       uiController.setDashboardActiveUI(false);
     });
+    workspaceShell.registerModals({ lunarHorizonModal, dashboardModal });
 
     let missionPanel = null;
     let aiReportPanel = null;
@@ -1149,30 +1131,25 @@ async function bootstrap() {
       });
     });
 
-    setBootProgress(52, 'STREAMING LUNAR SURFACE TILES...');
+    bootLoader.setProgress(52, 'STREAMING LUNAR SURFACE TILES...');
     const tilesPromise = lodManager
       ? lodManager.waitForInitialTiles({
           minRatio: 0.85,
           timeoutMs: 4200,
           onProgress: ({ ratio }) => {
-            setBootProgress(52 + ratio * 30, 'STREAMING LUNAR SURFACE TILES...');
+            bootLoader.setProgress(52 + ratio * 30, 'STREAMING LUNAR SURFACE TILES...');
           },
         })
       : Promise.resolve();
 
     await Promise.allSettled([tilesPromise, commitSimulationTime(currentSimulationDate)]);
-    setBootProgress(96, 'SYNCHRONIZING SOLAR EPHEMERIS...');
+    bootLoader.setProgress(96, 'SYNCHRONIZING SOLAR EPHEMERIS...');
 
-    const minDisplayMs = 1400;
-    const remainingMs = minDisplayMs - (performance.now() - bootStartedAtMs);
-    if (remainingMs > 0) {
-      await new Promise((resolve) => setTimeout(resolve, remainingMs));
-    }
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    dismissBootLoader();
+    await bootLoader.waitMinDisplay();
+    bootLoader.dismiss();
   } catch (err) {
     console.error('Failed to launch 3D scene:', err);
-    dismissBootLoader();
+    bootLoader.dismiss();
     if (statusEl) {
       statusEl.textContent = `Error: ${err.message}`;
       statusEl.style.color = '#ff6b6b';

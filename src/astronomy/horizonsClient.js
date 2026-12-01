@@ -1,4 +1,5 @@
 import { HORIZONS_CONFIG } from '../config/constants.js';
+import { fetchHorizonsProxy } from '../api/horizons.js';
 
 const ephemCache = new Map();
 
@@ -25,10 +26,7 @@ export class HorizonsClient {
     });
 
     try {
-      const response = await fetch(`${HORIZONS_CONFIG.PROXY_ENDPOINT}?${params.toString()}`);
-      if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-
-      const data = await response.json();
+      const data = await fetchHorizonsProxy(params);
       if (!data.result) throw new Error('Missing result field in JPL response');
 
       const parsed = this.parseHorizonsResponse(data.result);
