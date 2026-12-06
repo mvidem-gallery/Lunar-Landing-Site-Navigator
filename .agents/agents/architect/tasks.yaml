@@ -305,3 +305,23 @@ tasks:
       - "In `src/interaction/landingSitesMenu.js` and `landingSitesMenu.css`, remove the dead floating-mode header/`data-action='close'` button and unreachable floating-mode `close()` branches since `LandingSitesMenu` is always embedded in `#sites-drawer-slot`."
       - "In `index.html`, `src/interaction/uiController.js`, and `src/style.css`, deduplicate redundant toolbar buttons: keep `#quick-solar-btn`, `#home-view-btn`, `#ruler-toggle-btn`, and `#right-info-toggle-btn` in `#right-toolbar` (alongside Layers & Quick Menu overlays), and remove the duplicate `#rail-ruler-btn` from `#left-rail` and `#bts-home-btn`, `#bts-solar-btn`, `#bts-info-btn` from `.bts-actions` in `#bottom-dock` (and clean up any dead references in `uiController.js` and `main.js` if any)."
       - "Verify `npm run build` and `node --test server/gateway.test.mjs` succeed with zero errors."
+
+  - id: T-024
+    owner: frontend
+    status: ready
+    title: Replace 3D Moon UI with dedicated Spaceports UI and exit button in Cosmoports mode
+    branch: frontend/spaceports-dedicated-ui
+    targets:
+      - index.html
+      - src/style.css
+      - src/scene/earthSpaceportViewer.js
+      - src/interaction/spaceportsPanel.js
+      - src/interaction/uiController.js
+      - src/main.js
+    depends_on: []
+    acceptance:
+      - "In `src/style.css`, when `body.spaceports-tab-active:not(.surface-mode)` is active, hide all standard 3D Moon UI controls: Moon `#top-floating-bar` (or its Moon controls `.view-mode-switch`, `.global-search-box`, `#hamburger-menu-btn`, `#quick-menu-popover`, `#top-bar-collapse-btn`), `#right-toolbar`, `#right-info-drawer`, `#ruler-panel`, `#bottom-dock` (Moon telemetry strip, `#scale-bar-container`, `#timeline-mount`), and `.spaceports-earth-hud` if replaced by the dedicated bottom strip so nothing overlaps."
+      - "Add a dedicated Spaceports UI (styled with SpaceX Flight-Deck tokens matching `style.css`, visible only under `body.spaceports-tab-active:not(.surface-mode)`): (1) a Spaceports top bar (`#spaceports-top-bar`) with `EARTH // LAUNCH SITES` branding, active mission/spaceport pill, quick spaceport search input synced with `SpaceportsPanel` and `EarthSpaceportViewer`, and a prominent `EXIT SPACEPORTS` button to quit Spaceports mode; (2) a Spaceports right toolbar (`#spaceports-right-toolbar`) with Reset Earth View, Focus Active Spaceport, Auto-Rotate Globe toggle, and Earth Day/Night Lighting toggle; (3) a Spaceports bottom telemetry strip (`#spaceports-bottom-bar`) displaying the currently selected or hovered spaceport's name, country, lat/lon, azimuth/inclination launch limits, compatible rockets count, and a quick `SET FOR MISSION` action button."
+      - "Extend `EarthSpaceportViewer` (`src/scene/earthSpaceportViewer.js`) with `resetView()`, `setAutoRotate(enabled)`, `setLightingEnabled(enabled)` (controlling Earth sun/day-night shading), and `onHoverSpaceport` / `getSelectedSpaceport()` support so the Spaceports toolbar and bottom telemetry strip stay live and interactive."
+      - "Wire `exitSpaceports()` in `UIController` (`src/interaction/uiController.js`) and `src/main.js` so clicking `EXIT SPACEPORTS` (or pressing `Escape` when no modal/input is focused in Spaceports mode) cleanly exits Spaceports mode back to the previous/default 3D Moon tab (`missions`), deactivating `EarthSpaceportViewer`."
+      - "Verify `npm run build` succeeds with zero errors."
