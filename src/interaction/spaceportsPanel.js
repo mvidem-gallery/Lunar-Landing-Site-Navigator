@@ -14,7 +14,7 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function formatLaunchLimits(sp) {
+export function formatLaunchLimits(sp) {
   if (!sp) return 'All suitable spaceports';
   const parts = [];
   if (Number.isFinite(Number(sp.azimuth_min_deg)) && Number.isFinite(Number(sp.azimuth_max_deg))) {
@@ -43,6 +43,7 @@ export class SpaceportsPanel {
     onSelectSpaceport = null,
     onUseForMission = null,
     onApplyAndRecalculate = null,
+    onSearchChange = null,
   } = {}) {
     this.container = container;
     this.getActiveMission = getActiveMission;
@@ -51,6 +52,7 @@ export class SpaceportsPanel {
     this.onSelectSpaceport = onSelectSpaceport;
     this.onUseForMission = onUseForMission;
     this.onApplyAndRecalculate = onApplyAndRecalculate;
+    this.onSearchChange = onSearchChange;
 
     this._spaceports = [];
     this._rockets = [];
@@ -79,6 +81,7 @@ export class SpaceportsPanel {
       if (target?.dataset?.spField === 'search') {
         this._searchQuery = target.value || '';
         this._renderListAndInspector();
+        this.onSearchChange?.(this._searchQuery);
       }
     });
 
@@ -115,18 +118,7 @@ export class SpaceportsPanel {
       }
 
       if (action === 'use-for-mission') {
-        const sp = this._getSpaceportById(this._selectedId);
-        const res = this.onUseForMission?.(this._selectedId || null, sp);
-        if (res?.applied) {
-          this._feedbackWarn = false;
-          this._feedbackMsg = sp
-            ? `Pinned ${sp.name || sp.id} to active mission.`
-            : 'Set active mission to Auto (Compare All).';
-        } else {
-          this._feedbackWarn = true;
-          this._feedbackMsg = 'No active mission selected.';
-        }
-        this.render();
+        this.useSpaceportForMission(this._selectedId);
         return;
       }
 
@@ -240,6 +232,58 @@ export class SpaceportsPanel {
 
   syncActiveMission() {
     this.render();
+  }
+
+  getSearchQuery() {
+    return this._searchQuery;
+  }
+
+  setSearchQuery(query = '') {
+    const next = String(query ?? '');
+    if (this._searchQuery === next) return;
+    this._searchQuery = next;
+    const inputEl = this._root.querySelector('[data-sp-field="search"]');
+    if (inputEl && inputEl.value !== next) {
+      inputEl.value = next;
+    }
+    this._renderListAndInspector();
+  }
+
+  getFilteredSpaceports() {
+    return this._getFilteredSpaceports();
+  }
+
+  getSelectedSpaceport() {
+    return this._getSpaceportById(this._selectedId);
+  }
+
+  getSpaceportById(id) {
+    return this._getSpaceportById(id);
+  }
+
+  getCompatibleRocketsCount(spaceportId) {
+    if (!spaceportId) return this._rockets.length;
+    return getCompatibleRocketsForSpaceport(this._rockets, spaceportId).length;
+  }
+
+  useSpaceportForMission(spaceportId = this._selectedId) {
+    const targetId = spaceportId || '';
+    if (targetId && this._selectedId !== targetId) {
+      this._selectedId = targetId;
+    }
+    const sp = this._getSpaceportById(targetId);
+    const res = this.onUseForMission?.(targetId || null, sp);
+    if (res?.applied) {
+      this._feedbackWarn = false;
+      this._feedbackMsg = sp
+        ? `Pinned ${sp.name || sp.id} to active mission.`
+        : 'Set active mission to Auto (Compare All).';
+    } else {
+      this._feedbackWarn = true;
+      this._feedbackMsg = 'No active mission selected.';
+    }
+    this.render();
+    return res;
   }
 
   _renderListAndInspector() {

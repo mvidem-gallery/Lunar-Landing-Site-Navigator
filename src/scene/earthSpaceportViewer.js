@@ -28,14 +28,18 @@ export function latLonToEarthLocal(latDeg, lonDeg, radius = 1) {
  * Interactive 3D Earth globe for browsing and selecting launch spaceports.
  */
 export class EarthSpaceportViewer {
-  constructor({ container, onSelectSpaceport = null } = {}) {
+  constructor({ container, onSelectSpaceport = null, onHoverSpaceport = null } = {}) {
     this.container = container;
     this.onSelectSpaceport = onSelectSpaceport;
+    this.onHoverSpaceport = onHoverSpaceport;
 
     this._isActive = false;
     this._isDisposed = false;
     this._rafId = null;
     this._startTime = performance.now();
+    this._autoRotate = false;
+    this._lightingEnabled = true;
+    this._defaultCamPos = new THREE.Vector3(0.45, 0.95, 2.95);
 
     this._spaceports = [];
     this._selectedId = null;
@@ -92,6 +96,8 @@ export class EarthSpaceportViewer {
     this.controls.maxDistance = 5.8;
     this.controls.rotateSpeed = 0.65;
     this.controls.zoomSpeed = 0.85;
+    this.controls.autoRotate = this._autoRotate;
+    this.controls.autoRotateSpeed = 0.65;
     this.controls.addEventListener('start', () => {
       this._flyAnim = null;
     });
@@ -161,6 +167,7 @@ export class EarthSpaceportViewer {
         this._hoveredId = hitId;
         this.renderer.domElement.style.cursor = hitId ? 'pointer' : 'grab';
         this._refreshMarkerStyles();
+        this.onHoverSpaceport?.(this.getHoveredSpaceport());
       }
     };
 
@@ -182,6 +189,7 @@ export class EarthSpaceportViewer {
       if (this._hoveredId) {
         this._hoveredId = null;
         this._refreshMarkerStyles();
+        this.onHoverSpaceport?.(null);
       }
       if (this.renderer?.domElement) {
         this.renderer.domElement.style.cursor = 'grab';
@@ -250,6 +258,63 @@ export class EarthSpaceportViewer {
         this.flyToLatLon(rec.spaceport.lat_deg, rec.spaceport.lon_deg);
       }
     }
+  }
+
+  getSelectedSpaceport() {
+    if (!this._selectedId) return null;
+    return this._markerRecords.get(this._selectedId)?.spaceport || null;
+  }
+
+  getHoveredSpaceport() {
+    if (!this._hoveredId) return null;
+    return this._markerRecords.get(this._hoveredId)?.spaceport || null;
+  }
+
+  resetView() {
+    if (!this.camera) return;
+    const startDir = this.camera.position.clone().normalize();
+    const startDist = this.camera.position.length();
+    const endDir = this._defaultCamPos.clone().normalize();
+    const endDist = this._defaultCamPos.length();
+    const angularDist = startDir.angleTo(endDir);
+    const durationMs = THREE.MathUtils.clamp(380 + (angularDist / Math.PI) * 380, 380, 760);
+
+    this._flyAnim = {
+      startDir,
+      endDir,
+      startDist,
+      endDist,
+      startTime: performance.now(),
+      durationMs,
+    };
+  }
+
+  setAutoRotate(enabled) {
+    this._autoRotate = Boolean(enabled);
+    if (this.controls) {
+      this.controls.autoRotate = this._autoRotate && !this._flyAnim;
+      this.controls.autoRotateSpeed = 0.65;
+    }
+    return this._autoRotate;
+  }
+
+  isAutoRotate() {
+    return this._autoRotate;
+  }
+
+  setLightingEnabled(enabled) {
+    this._lightingEnabled = Boolean(enabled);
+    if (this.earthGroup?.userData?.update && this.camera) {
+      const sunDir = this._lightingEnabled
+        ? this._sunDir
+        : this._tempVec.copy(this.camera.position).normalize();
+      this.earthGroup.userData.update(sunDir, (performance.now() - this._startTime) / 1000);
+    }
+    return this._lightingEnabled;
+  }
+
+  isLightingEnabled() {
+    return this._lightingEnabled;
   }
 
   flyToLatLon(latDeg, lonDeg) {
@@ -469,6 +534,7 @@ export class EarthSpaceportViewer {
     const elapsedSec = (now - this._startTime) / 1000;
 
     if (this._flyAnim) {
+      if (this.controls) this.controls.autoRotate = false;
       const t = Math.min(1, (now - this._flyAnim.startTime) / this._flyAnim.durationMs);
       const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       this._flyQuat.setFromUnitVectors(this._flyAnim.startDir, this._flyAnim.endDir);
@@ -482,11 +548,17 @@ export class EarthSpaceportViewer {
       this.controls?.target.set(0, 0, 0);
       if (t >= 1) {
         this._flyAnim = null;
+        if (this.controls) this.controls.autoRotate = this._autoRotate;
       }
+    } else if (this.controls && this.controls.autoRotate !== this._autoRotate) {
+      this.controls.autoRotate = this._autoRotate;
     }
 
     this.controls?.update();
-    this.earthGroup?.userData?.update(this._sunDir, elapsedSec);
+    const activeSunDir = this._lightingEnabled
+      ? this._sunDir
+      : this._tempVec.copy(this.camera.position).normalize();
+    this.earthGroup?.userData?.update(activeSunDir, elapsedSec);
 
     if (this._selectedId) {
       const rec = this._markerRecords.get(this._selectedId);
