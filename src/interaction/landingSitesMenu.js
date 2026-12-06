@@ -44,9 +44,7 @@ export class LandingSitesMenu {
    * @param {THREE.Scene} options.scene
    * @param {THREE.Camera} options.camera
    * @param {HTMLElement | null} [options.mountContainer]
-   * @param {HTMLElement | null} [options.toggleButton]
    * @param {HTMLElement | null} [options.countBadgeEl]
-   * @param {HTMLElement | null} [options.chevronEl]
    * @param {Function | null} [options.onFlyToSite]
    * @param {Function | null} [options.onAddToMission]
    * @param {Function | null} [options.onSetMissionTarget]
@@ -58,9 +56,7 @@ export class LandingSitesMenu {
     scene,
     camera,
     mountContainer = null,
-    toggleButton = null,
     countBadgeEl = null,
-    chevronEl = null,
     onFlyToSite = null,
     onAddToMission = null,
     onSetMissionTarget = null,
@@ -71,10 +67,7 @@ export class LandingSitesMenu {
     this.scene = scene;
     this.camera = camera;
     this.mountContainer = mountContainer;
-    this.isEmbedded = Boolean(mountContainer);
-    this.toggleButton = toggleButton;
     this.countBadgeEl = countBadgeEl;
-    this.chevronEl = chevronEl;
     this.onFlyToSite = onFlyToSite;
     this.onAddToMission = onAddToMission;
     this.onSetMissionTarget = onSetMissionTarget;
@@ -82,7 +75,6 @@ export class LandingSitesMenu {
     this.onPickOnMoon = onPickOnMoon;
     this.onCancelPickOnMoon = onCancelPickOnMoon;
 
-    this.isOpen = this.isEmbedded;
     this.activeTab = 'nasa';
     this.searchQuery = '';
     this.statusFilter = 'all';
@@ -190,13 +182,7 @@ export class LandingSitesMenu {
   _buildDOM() {
     this.windowEl = document.createElement('div');
     this.windowEl.id = 'landing-sites-window';
-    this.windowEl.className = this.isEmbedded ? '' : 'hud-panel floating-mode';
     this.windowEl.innerHTML = `
-      <div class="panel-header ls-header ${this.isEmbedded ? 'ls-embedded-hide' : ''}">
-        <span>LANDING SITES (NASA & CUSTOM)</span>
-        <button type="button" class="ls-close-btn" data-action="close" title="Close window">✕</button>
-      </div>
-
       <div class="ls-section-bar">
         <span class="layers-group-label">SITE CATALOG</span>
         <button type="button" class="section-arrow-btn" data-action="toggle-catalog" title="Collapse / Expand Site Catalog" aria-expanded="true">
@@ -296,7 +282,6 @@ export class LandingSitesMenu {
       </div>
     `;
 
-    this.closeBtn = this.windowEl.querySelector('[data-action="close"]');
     this.tabButtons = Array.from(this.windowEl.querySelectorAll('.ls-tab-btn'));
     this.nasaCountEl = this.windowEl.querySelector('[data-field="nasa-count"]');
     this.customCountEl = this.windowEl.querySelector('[data-field="custom-count"]');
@@ -334,14 +319,6 @@ export class LandingSitesMenu {
   }
 
   _bindEvents() {
-    if (this.toggleButton) {
-      this.toggleButton.addEventListener('click', () => this.toggle());
-    }
-
-    if (this.closeBtn) {
-      this.closeBtn.addEventListener('click', () => this.close());
-    }
-
     if (this.catalogCollapseBtn && this.catalogBodyEl) {
       this.catalogCollapseBtn.addEventListener('click', () => {
         const collapsed = this.catalogBodyEl.classList.toggle('collapsed');
@@ -442,52 +419,17 @@ export class LandingSitesMenu {
 
       this.selectAndFlyTo(site);
     });
-
-    this._onKeyDown = (e) => {
-      if (!this.isEmbedded && e.key === 'Escape' && this.isOpen) {
-        const activeTag = document.activeElement?.tagName;
-        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') {
-          document.activeElement.blur();
-          return;
-        }
-        this.close();
-      }
-    };
-    window.addEventListener('keydown', this._onKeyDown);
-  }
-
-  toggle() {
-    if (this.isEmbedded) return;
-    if (this.isOpen) {
-      this.close();
-    } else {
-      this.open();
-    }
   }
 
   open(tab = null) {
     if (tab === 'nasa' || tab === 'custom') {
       this.activeTab = tab;
     }
-    this.isOpen = true;
-    if (!this.isEmbedded) {
-      this.windowEl.classList.add('open');
-    } else if (typeof this.onRequestOpenTab === 'function') {
+    if (typeof this.onRequestOpenTab === 'function') {
       this.onRequestOpenTab();
     }
     this._updateTopButtonUI();
     this._renderWindow();
-  }
-
-  close() {
-    if (this.isEmbedded) return;
-    this.isOpen = false;
-    if (this._isPickingOnMoon) {
-      this.onCancelPickOnMoon?.();
-      this._setPickingOnMoonUI(false);
-    }
-    this.windowEl.classList.remove('open');
-    this._updateTopButtonUI();
   }
 
   setActiveTab(tab) {
@@ -538,12 +480,6 @@ export class LandingSitesMenu {
   }
 
   _updateTopButtonUI() {
-    if (this.toggleButton) {
-      this.toggleButton.classList.toggle('open', this.isOpen);
-    }
-    if (this.chevronEl) {
-      this.chevronEl.textContent = this.isOpen ? '▴' : '▾';
-    }
     if (this.countBadgeEl) {
       this.countBadgeEl.textContent = String(this.nasaSites.length + this.customSites.length);
     }
@@ -1031,7 +967,6 @@ export class LandingSitesMenu {
   }
 
   dispose() {
-    window.removeEventListener('keydown', this._onKeyDown);
     this._clearGlobePins();
     this._markerOuterGeo.dispose();
     this._markerInnerGeo.dispose();
