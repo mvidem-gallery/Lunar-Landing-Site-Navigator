@@ -1,5 +1,5 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/fix-spaceports-tdz-crash` (active)
+- **Prompt Integration Branch:** `prompt/github-readme-and-prep` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
 - **Unreviewed Cap Status:** Backend `0/3` | Frontend `1/3`
