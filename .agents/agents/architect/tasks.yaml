@@ -325,3 +325,15 @@ tasks:
       - "Extend `EarthSpaceportViewer` (`src/scene/earthSpaceportViewer.js`) with `resetView()`, `setAutoRotate(enabled)`, `setLightingEnabled(enabled)` (controlling Earth sun/day-night shading), and `onHoverSpaceport` / `getSelectedSpaceport()` support so the Spaceports toolbar and bottom telemetry strip stay live and interactive."
       - "Wire `exitSpaceports()` in `UIController` (`src/interaction/uiController.js`) and `src/main.js` so clicking `EXIT SPACEPORTS` (or pressing `Escape` when no modal/input is focused in Spaceports mode) cleanly exits Spaceports mode back to the previous/default 3D Moon tab (`missions`), deactivating `EarthSpaceportViewer`."
       - "Verify `npm run build` succeeds with zero errors."
+
+  - id: T-025
+    owner: frontend
+    status: ready
+    title: Fix ReferenceError TDZ crash on spTopMissionNameEl during bootstrap in src/main.js
+    branch: frontend/fix-spaceports-tdz-crash
+    targets:
+      - src/main.js
+    depends_on: []
+    acceptance:
+      - "In `src/main.js`, move the Spaceports DOM element `const` declarations (`spTopMissionNameEl`, `spExitBtn`, `spTopSearchInput`, `spTopSearchClear`, `spTool*`, `spBar*`, `hoveredSpaceport`, `currentBottomSpaceport`) and `function syncSpaceportsChrome()` above `missionPanel = new MissionPanel(...)` (because `new MissionPanel` synchronously invokes `_notifyMissionChange()` -> `onActiveMissionChange` -> `syncSpaceportsChrome()`, which previously threw `ReferenceError: Cannot access 'spTopMissionNameEl' before initialization` and aborted `bootstrap()` before `SpaceportsPanel`, `TimelineController`, and `animate()` could run)."
+      - "Verify `npm run build` succeeds with zero errors and there are no TDZ references in `onActiveMissionChange`."
