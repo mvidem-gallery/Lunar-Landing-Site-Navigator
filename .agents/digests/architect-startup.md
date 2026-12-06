@@ -1,5 +1,5 @@
 # Architect Startup Digest
-- **Prompt Integration Branch:** `prompt/cleanup-unused-logic-and-buttons` (active)
+- **Prompt Integration Branch:** `prompt/spaceports-dedicated-ui` (active)
 - **approved_contract_sha:** `null`
 - **latest_codegen_sha:** `null`
 - **Unreviewed Cap Status:** Backend `0/3` | Frontend `0/3`

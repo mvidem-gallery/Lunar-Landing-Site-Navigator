@@ -187,6 +187,7 @@ export class UIController {
     this._isLeftCollapsed = false;
     this._activeLeftTab = 'missions';
     this._prevLeftTabBeforeReport = 'missions';
+    this._prevLeftTabBeforeSpaceports = 'missions';
     this._wasCollapsedBeforeReport = false;
     this._isQuickMenuOpen = false;
     this._modeTransitionSeq = 0;
@@ -524,6 +525,14 @@ export class UIController {
     if (tabName === 'ai' && this._activeLeftTab !== 'ai') {
       this._prevLeftTabBeforeReport = this._activeLeftTab || 'missions';
     }
+    if (tabName === 'spaceports' && this._activeLeftTab !== 'spaceports') {
+      this._prevLeftTabBeforeSpaceports = this._activeLeftTab || 'missions';
+      if (this._isQuickMenuOpen) {
+        this._isQuickMenuOpen = false;
+        this.quickMenuPopover?.classList.remove('open');
+        this.hamburgerBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
     this._activeLeftTab = tabName;
 
     this.railTabBtns.forEach((btn) => {
@@ -557,6 +566,18 @@ export class UIController {
     if (shouldCollapse) {
       this.setLeftCollapsed(true);
     }
+  }
+
+  exitSpaceports() {
+    if (this._activeLeftTab !== 'spaceports') return false;
+    const fallbackTab =
+      this._prevLeftTabBeforeSpaceports &&
+      this._prevLeftTabBeforeSpaceports !== 'spaceports' &&
+      this.tabPanes[this._prevLeftTabBeforeSpaceports]
+        ? this._prevLeftTabBeforeSpaceports
+        : 'missions';
+    this.setLeftTab(fallbackTab);
+    return true;
   }
 
   setLeftCollapsed(collapsed) {

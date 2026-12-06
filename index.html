@@ -647,6 +647,55 @@
       </div>
     </header>
 
+    <!-- Dedicated Spaceports Top Bar (visible only in Spaceports mode) -->
+    <header id="spaceports-top-bar" class="spaceports-top-bar" aria-label="Spaceports Controls">
+      <div class="spaceports-top-row">
+        <div class="brand-title">
+          <span class="brand-accent">EARTH</span>
+          <span class="brand-divider">//</span>
+          <span class="brand-sub">LAUNCH SITES</span>
+        </div>
+        <div id="spaceports-top-mission-pill" class="top-mission-pill" title="Active Mission &amp; Launch Site">
+          <span class="mission-pill-dot" aria-hidden="true"></span>
+          <span id="spaceports-top-mission-name">—</span>
+        </div>
+        <button
+          type="button"
+          id="spaceports-exit-btn"
+          class="spaceports-exit-btn"
+          title="Exit Spaceports Mode (Esc)"
+        >
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M10 3L5 8l5 5" />
+            <path d="M5 8h8" />
+          </svg>
+          <span>EXIT SPACEPORTS</span>
+        </button>
+      </div>
+      <div class="spaceports-top-search-row">
+        <div class="global-search-box spaceports-search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="7" cy="7" r="4.5" />
+              <path d="M10.4 10.4L14 14" />
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="spaceports-top-search"
+            class="global-search-input"
+            placeholder="FILTER SPACEPORT, COUNTRY, PAD OR ID (ENTER TO FLY)"
+            autocomplete="off"
+          />
+          <button type="button" id="spaceports-top-search-clear" class="global-search-clear" title="Clear">
+            <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M4 4l8 8M12 4l-8 8" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
     <!-- Top-right compass & quick action toolbar -->
     <div id="right-toolbar" class="right-toolbar">
       <button
@@ -740,7 +789,65 @@
       </div>
     </div>
 
-    <!-- Right collapsible telemetry & info drawer -->
+    <!-- Dedicated Spaceports Right Toolbar (visible only in Spaceports mode) -->
+    <div id="spaceports-right-toolbar" class="spaceports-right-toolbar" aria-label="Spaceports Globe Tools">
+      <div class="right-btn-stack">
+        <button
+          type="button"
+          id="sp-tool-reset-view"
+          class="right-tool-btn"
+          title="Reset Earth View"
+          aria-label="Reset Earth View"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="sp-tool-focus-active"
+          class="right-tool-btn"
+          title="Focus Active / Selected Spaceport"
+          aria-label="Focus Active Spaceport"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="2.2" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="sp-tool-auto-rotate"
+          class="right-tool-btn"
+          title="Toggle Auto-Rotate Globe"
+          aria-label="Toggle Auto-Rotate Globe"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M21 12a9 9 0 1 1-3.2-6.9" />
+            <path d="M21 4v5h-5" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          id="sp-tool-lighting"
+          class="right-tool-btn active"
+          title="Toggle Earth Day/Night Lighting"
+          aria-label="Toggle Earth Day/Night Lighting"
+          aria-pressed="true"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1" />
+          </svg>
+        </button>
+      </div>
+    </div>
     <aside id="right-info-drawer" class="right-info-drawer" aria-label="Moon Info & Telemetry">
       <div class="right-drawer-header">
         <span>LUNAR TELEMETRY & INFO</span>
@@ -941,6 +1048,45 @@
 
       <div id="timeline-mount"></div>
       <div id="surface-timeline-mount"></div>
+    </div>
+
+    <!-- Dedicated Spaceports Bottom Telemetry Strip (visible only in Spaceports mode) -->
+    <div id="spaceports-bottom-bar" class="spaceports-bottom-bar" aria-label="Spaceport Telemetry">
+      <div class="spaceports-bottom-strip">
+        <div class="spaceports-bottom-identity">
+          <span id="sp-bar-dot" class="spaceports-bottom-dot" aria-hidden="true"></span>
+          <div class="spaceports-bottom-title-wrap">
+            <span id="sp-bar-name" class="spaceports-bottom-name">Select a Spaceport</span>
+            <span id="sp-bar-badge" class="spaceports-bottom-badge">AUTO</span>
+          </div>
+        </div>
+        <div class="bts-cells spaceports-bottom-cells">
+          <div class="bts-cell">
+            <span class="bts-label">COUNTRY</span>
+            <span id="sp-bar-country" class="bts-value">—</span>
+          </div>
+          <div class="bts-cell">
+            <span class="bts-label">COORDS</span>
+            <span id="sp-bar-coords" class="bts-value">—</span>
+          </div>
+          <div class="bts-cell">
+            <span class="bts-label">LAUNCH LIMITS</span>
+            <span id="sp-bar-limits" class="bts-value">—</span>
+          </div>
+          <div class="bts-cell">
+            <span class="bts-label">ROCKETS</span>
+            <span id="sp-bar-rockets" class="bts-value">—</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="spaceports-bottom-set-btn"
+          class="spaceports-bottom-set-btn"
+          title="Pin this spaceport to the active mission"
+        >
+          SET FOR MISSION
+        </button>
+      </div>
     </div>
 
     <!-- Mode Transition Loading HUD (3D Moon <-> Trajectory <-> Surface Return) -->
