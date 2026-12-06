@@ -17,10 +17,6 @@ export function imageryPlan(lat,lon,detail) {
   return {projection,z,count,span,width,height,firstX,firstY,
     bounds:[originX+firstX*span,originY-(firstY+count)*span,count*span,count*span]};
 }
-export function imageryBlendWeight(u,v) {
-  const edge=Math.min(u,v,1-u,1-v),t=Math.max(0,Math.min(1,edge/0.18));
-  return t*t*(3-2*t);
-}
 
 // A response body or image decoder can stall after headers arrive.
 function abortable(work, signal) {

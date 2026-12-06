@@ -134,3 +134,10 @@ reviews:
     patch_id: 861a2da6be33561c955147b64b3f17b2bb9f5726
     verdict: reviewed-ok
     summary: Deleted src/core/moonPolarCap.js and cleanly restored src/core/quadtreeTileManager.js and src/lunar-horizon/imagery.js to pre-T-020 state (T-022).
+  - change_id: CHG-FE-017
+    role: frontend
+    class: big
+    commit_sha: fa807ad270fff9e8f717622768f7ed64376042a6
+    patch_id: 7c42874430aeaf989331f8fe08170f656e816237
+    verdict: reviewed-ok
+    summary: Removed 7 unused legacy shim files, dead API/math/imagery helpers, floating-mode LandingSitesMenu branches, duplicate rail/bottom-dock buttons, and wired SurfaceViewport to lunarHorizon API client (T-023).

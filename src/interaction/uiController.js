@@ -95,12 +95,8 @@ export class UIController {
     // Права панель та швидкі кнопки
     this.rightInfoToggleBtn = document.getElementById('right-info-toggle-btn');
     this.rightInfoCloseBtn = document.getElementById('right-info-close-btn');
-    this.btsInfoBtn = document.getElementById('bts-info-btn');
     this.homeViewBtn = document.getElementById('home-view-btn');
-    this.btsHomeBtn = document.getElementById('bts-home-btn');
     this.quickSolarBtn = document.getElementById('quick-solar-btn');
-    this.btsSolarBtn = document.getElementById('bts-solar-btn');
-    this.railRulerBtn = document.getElementById('rail-ruler-btn');
     this.rightRulerBtn = document.getElementById('ruler-toggle-btn');
     this.simpleTrajectoryBtn = document.getElementById('simple-trajectory-btn');
     this.railDashboardBtn = document.getElementById('rail-dashboard-btn');
@@ -312,7 +308,6 @@ export class UIController {
       if (this.toggleSolarLighting) this.toggleSolarLighting.checked = enabled;
       if (this.overlayChips.solar) this.overlayChips.solar.classList.toggle('active', enabled);
       if (this.quickSolarBtn) this.quickSolarBtn.classList.toggle('active', enabled);
-      if (this.btsSolarBtn) this.btsSolarBtn.classList.toggle('active', enabled);
       this._syncInfoOverlays();
       if (this.lightingToggleCallback) this.lightingToggleCallback(enabled);
     };
@@ -343,7 +338,6 @@ export class UIController {
     this.toggleSolarLighting?.addEventListener('change', (e) => setSolar(e.target.checked));
     this.overlayChips.solar?.addEventListener('click', () => setSolar(!this.toggleSolarLighting.checked));
     this.quickSolarBtn?.addEventListener('click', () => setSolar(!this.toggleSolarLighting.checked));
-    this.btsSolarBtn?.addEventListener('click', () => setSolar(!this.toggleSolarLighting.checked));
 
     this.toggleEarthDisk?.addEventListener('change', (e) => setEarthDisk(e.target.checked));
     this.overlayChips.earth?.addEventListener('click', () => setEarthDisk(!this.toggleEarthDisk.checked));
@@ -356,7 +350,6 @@ export class UIController {
 
     // Права панель інформації
     this.rightInfoToggleBtn?.addEventListener('click', () => this.toggleRightDrawer());
-    this.btsInfoBtn?.addEventListener('click', () => this.toggleRightDrawer());
     this.rightInfoCloseBtn?.addEventListener('click', () => this.setRightDrawerOpen(false));
 
     this.topMissionPill?.addEventListener('click', () => {
@@ -379,7 +372,6 @@ export class UIController {
 
     // Кнопка Home
     this.homeViewBtn?.addEventListener('click', () => this.homeCallback?.());
-    this.btsHomeBtn?.addEventListener('click', () => this.homeCallback?.());
 
     // Клавіша I для відкриття/закриття правої панелі інформації
     window.addEventListener('keydown', (e) => {
@@ -605,11 +597,9 @@ export class UIController {
     this._isRightDrawerOpen = Boolean(open);
     document.body.classList.toggle('right-drawer-open', this._isRightDrawerOpen);
     this.rightInfoToggleBtn?.classList.toggle('active', this._isRightDrawerOpen);
-    this.btsInfoBtn?.classList.toggle('active', this._isRightDrawerOpen);
   }
 
   setRulerActiveUI(isActive) {
-    this.railRulerBtn?.classList.toggle('active', isActive);
     this.rightRulerBtn?.classList.toggle('active', isActive);
   }
 
