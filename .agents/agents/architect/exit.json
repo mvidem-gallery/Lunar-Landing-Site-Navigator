@@ -1,4 +1,5 @@
 {
   "status": "DONE",
-  "summary": "Reviewed CHG-FE-015/016 and merged T-022: removed MoonPolarCap changes and restored QuadtreeTileManager & imagery.js to pre-T-020 state."
+  "summary": "Reviewed CHG-FE-017, closed T-023, merged frontend/cleanup-unused-logic-and-buttons into prompt/cleanup-unused-logic-and-buttons, and verified npm run build passes.",
+  "task_id": "T-023"
 }
