@@ -16,7 +16,8 @@ import { LandingSitesMenu } from './interaction/landingSitesMenu.js';
 import { MissionPanel } from './interaction/missionPanel.js';
 import { TimelineController } from './interaction/timelineController.js';
 import { AIReportPanel } from './interaction/aiReportPanel.js';
-import { SpaceportsPanel } from './interaction/spaceportsPanel.js';
+import { SpaceportsPanel, formatLaunchLimits } from './interaction/spaceportsPanel.js';
+import { formatCoords } from './data/missionModel.js';
 import { EarthSpaceportViewer } from './scene/earthSpaceportViewer.js';
 import { SurfaceViewport } from './scene/surfaceViewport.js';
 import { DashboardModal } from './datatable/dashboardModal.js';
@@ -719,6 +720,7 @@ async function bootstrap() {
         earthSpaceportViewer?.setActiveMissionSpaceport?.(
           missionPanel?.getActiveSpaceportId?.() || null
         );
+        syncSpaceportsChrome?.();
       },
       onLoadMissionTrajectory: (mission, opts) => applyMissionTrajectory(mission, { ...opts, forceReload: true }),
       onSetTrajectoryVisible: (visible) => {
@@ -782,6 +784,112 @@ async function bootstrap() {
       },
     });
 
+    const spTopMissionNameEl = document.getElementById('spaceports-top-mission-name');
+    const spExitBtn = document.getElementById('spaceports-exit-btn');
+    const spTopSearchInput = document.getElementById('spaceports-top-search');
+    const spTopSearchClear = document.getElementById('spaceports-top-search-clear');
+    const spToolResetViewBtn = document.getElementById('sp-tool-reset-view');
+    const spToolFocusActiveBtn = document.getElementById('sp-tool-focus-active');
+    const spToolAutoRotateBtn = document.getElementById('sp-tool-auto-rotate');
+    const spToolLightingBtn = document.getElementById('sp-tool-lighting');
+    const spBarDotEl = document.getElementById('sp-bar-dot');
+    const spBarNameEl = document.getElementById('sp-bar-name');
+    const spBarBadgeEl = document.getElementById('sp-bar-badge');
+    const spBarCountryEl = document.getElementById('sp-bar-country');
+    const spBarCoordsEl = document.getElementById('sp-bar-coords');
+    const spBarLimitsEl = document.getElementById('sp-bar-limits');
+    const spBarRocketsEl = document.getElementById('sp-bar-rockets');
+    const spBarSetBtn = document.getElementById('spaceports-bottom-set-btn');
+    let hoveredSpaceport = null;
+    let currentBottomSpaceport = null;
+
+    function syncSpaceportsChrome() {
+      const activeMission = missionPanel?.getActiveMission?.();
+      const activeSpId = missionPanel?.getActiveSpaceportId?.() || '';
+      const activeSp = activeSpId ? spaceportsPanel?.getSpaceportById?.(activeSpId) : null;
+
+      if (spTopMissionNameEl) {
+        const mName = activeMission?.name || 'NO MISSION';
+        const spTag = activeSp ? activeSp.id : 'AUTO';
+        spTopMissionNameEl.textContent = `${mName} · ${spTag}`;
+      }
+
+      if (spTopSearchInput && spaceportsPanel) {
+        const q = spaceportsPanel.getSearchQuery();
+        if (spTopSearchInput.value !== q) {
+          spTopSearchInput.value = q;
+        }
+        spTopSearchClear?.classList.toggle('visible', Boolean(q));
+      }
+
+      if (earthSpaceportViewer) {
+        const autoRotate = earthSpaceportViewer.isAutoRotate();
+        spToolAutoRotateBtn?.classList.toggle('active', autoRotate);
+        spToolAutoRotateBtn?.setAttribute('aria-pressed', autoRotate ? 'true' : 'false');
+
+        const lighting = earthSpaceportViewer.isLightingEnabled();
+        spToolLightingBtn?.classList.toggle('active', lighting);
+        spToolLightingBtn?.setAttribute('aria-pressed', lighting ? 'true' : 'false');
+      }
+
+      const selectedSp = spaceportsPanel?.getSelectedSpaceport?.() || null;
+      const displaySp = hoveredSpaceport || selectedSp || activeSp || null;
+      currentBottomSpaceport = displaySp;
+
+      if (displaySp) {
+        const isHover = Boolean(hoveredSpaceport && hoveredSpaceport.id === displaySp.id);
+        const isActive = Boolean(activeSpId && displaySp.id === activeSpId);
+        if (spBarNameEl) spBarNameEl.textContent = displaySp.name || displaySp.id;
+        if (spBarBadgeEl) {
+          spBarBadgeEl.textContent = isHover ? 'HOVER' : isActive ? 'ACTIVE' : 'SELECTED';
+          spBarBadgeEl.classList.toggle('is-active', isActive && !isHover);
+          spBarBadgeEl.classList.toggle('is-selected', !isActive || isHover);
+        }
+        if (spBarDotEl) {
+          spBarDotEl.classList.toggle('is-hover', isHover);
+          spBarDotEl.classList.toggle('is-active', isActive && !isHover);
+        }
+        if (spBarCountryEl) spBarCountryEl.textContent = displaySp.country || 'International';
+        if (spBarCoordsEl) {
+          spBarCoordsEl.textContent =
+            Number.isFinite(Number(displaySp.lat_deg)) && Number.isFinite(Number(displaySp.lon_deg))
+              ? formatCoords(displaySp.lat_deg, displaySp.lon_deg)
+              : '—';
+        }
+        if (spBarLimitsEl) spBarLimitsEl.textContent = formatLaunchLimits(displaySp);
+        if (spBarRocketsEl) {
+          const count = spaceportsPanel?.getCompatibleRocketsCount?.(displaySp.id) ?? 0;
+          spBarRocketsEl.textContent = `${count} COMPATIBLE`;
+        }
+        if (spBarSetBtn) {
+          spBarSetBtn.disabled = !activeMission || isActive;
+          spBarSetBtn.textContent = isActive ? 'ACTIVE FOR MISSION' : 'SET FOR MISSION';
+        }
+      } else {
+        if (spBarNameEl) spBarNameEl.textContent = 'Auto (Compare All)';
+        if (spBarBadgeEl) {
+          spBarBadgeEl.textContent = activeSpId ? 'AUTO' : 'ACTIVE';
+          spBarBadgeEl.classList.toggle('is-active', !activeSpId);
+          spBarBadgeEl.classList.remove('is-selected');
+        }
+        if (spBarDotEl) {
+          spBarDotEl.classList.remove('is-hover');
+          spBarDotEl.classList.toggle('is-active', !activeSpId);
+        }
+        if (spBarCountryEl) spBarCountryEl.textContent = 'All Countries';
+        if (spBarCoordsEl) spBarCoordsEl.textContent = `${cachedSpaceports.length} SITES`;
+        if (spBarLimitsEl) spBarLimitsEl.textContent = 'Solver selects optimal launch site';
+        if (spBarRocketsEl) {
+          const total = spaceportsPanel?.getCompatibleRocketsCount?.(null) ?? 0;
+          spBarRocketsEl.textContent = `${total} TOTAL`;
+        }
+        if (spBarSetBtn) {
+          spBarSetBtn.disabled = !activeMission || !activeSpId;
+          spBarSetBtn.textContent = !activeSpId ? 'ACTIVE FOR MISSION' : 'SET FOR MISSION';
+        }
+      }
+    }
+
     function ensureEarthSpaceportViewer() {
       if (earthSpaceportViewer) return earthSpaceportViewer;
       const earthContainer = document.getElementById('spaceports-earth-viewport');
@@ -790,6 +898,11 @@ async function bootstrap() {
         container: earthContainer,
         onSelectSpaceport: (spaceportId) => {
           spaceportsPanel?.selectSpaceport(spaceportId, { scrollIntoView: true });
+          syncSpaceportsChrome();
+        },
+        onHoverSpaceport: (sp) => {
+          hoveredSpaceport = sp || null;
+          syncSpaceportsChrome();
         },
       });
       if (cachedSpaceports.length) {
@@ -811,6 +924,7 @@ async function bootstrap() {
         earthSpaceportViewer?.setActiveMissionSpaceport(
           missionPanel?.getActiveSpaceportId?.() || null
         );
+        syncSpaceportsChrome();
       },
       onSelectSpaceport: (sp) => {
         const viewer = ensureEarthSpaceportViewer();
@@ -819,16 +933,117 @@ async function bootstrap() {
         } else {
           viewer?.selectSpaceport(null, { flyTo: false });
         }
+        syncSpaceportsChrome();
       },
-      onUseForMission: (spaceportId) =>
-        missionPanel?.setActiveSpaceport(spaceportId, { recalculate: false }),
+      onSearchChange: (query) => {
+        if (spTopSearchInput && spTopSearchInput.value !== query) {
+          spTopSearchInput.value = query;
+        }
+        spTopSearchClear?.classList.toggle('visible', Boolean(query));
+      },
+      onUseForMission: (spaceportId) => {
+        const res = missionPanel?.setActiveSpaceport(spaceportId, { recalculate: false });
+        syncSpaceportsChrome();
+        return res;
+      },
       onApplyAndRecalculate: (spaceportId) => {
         const res = missionPanel?.setActiveSpaceport(spaceportId, { recalculate: true });
         if (res?.recalculated) {
           uiController.setLeftTab('missions');
         }
+        syncSpaceportsChrome();
         return res;
       },
+    });
+
+    spExitBtn?.addEventListener('click', () => {
+      uiController.exitSpaceports();
+    });
+
+    spTopSearchInput?.addEventListener('input', () => {
+      const val = spTopSearchInput.value || '';
+      spTopSearchClear?.classList.toggle('visible', Boolean(val));
+      spaceportsPanel?.setSearchQuery(val);
+    });
+
+    spTopSearchInput?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const matches = spaceportsPanel?.getFilteredSpaceports?.() || [];
+        if (matches.length > 0) {
+          spaceportsPanel.selectSpaceport(matches[0].id, { notify: true, scrollIntoView: true });
+          syncSpaceportsChrome();
+        }
+      } else if (e.key === 'Escape') {
+        e.stopPropagation();
+        if (spTopSearchInput.value) {
+          spTopSearchInput.value = '';
+          spTopSearchClear?.classList.remove('visible');
+          spaceportsPanel?.setSearchQuery('');
+        } else {
+          spTopSearchInput.blur();
+        }
+      }
+    });
+
+    spTopSearchClear?.addEventListener('click', () => {
+      if (!spTopSearchInput) return;
+      spTopSearchInput.value = '';
+      spTopSearchClear.classList.remove('visible');
+      spaceportsPanel?.setSearchQuery('');
+      spTopSearchInput.focus();
+    });
+
+    spToolResetViewBtn?.addEventListener('click', () => {
+      ensureEarthSpaceportViewer()?.resetView();
+    });
+
+    spToolFocusActiveBtn?.addEventListener('click', () => {
+      const viewer = ensureEarthSpaceportViewer();
+      if (!viewer) return;
+      const targetId =
+        missionPanel?.getActiveSpaceportId?.() ||
+        spaceportsPanel?.getSelectedSpaceport?.()?.id ||
+        null;
+      if (targetId) {
+        spaceportsPanel?.selectSpaceport(targetId, { notify: true, scrollIntoView: true });
+      } else {
+        viewer.resetView();
+      }
+    });
+
+    spToolAutoRotateBtn?.addEventListener('click', () => {
+      const viewer = ensureEarthSpaceportViewer();
+      if (!viewer) return;
+      viewer.setAutoRotate(!viewer.isAutoRotate());
+      syncSpaceportsChrome();
+    });
+
+    spToolLightingBtn?.addEventListener('click', () => {
+      const viewer = ensureEarthSpaceportViewer();
+      if (!viewer) return;
+      viewer.setLightingEnabled(!viewer.isLightingEnabled());
+      syncSpaceportsChrome();
+    });
+
+    spBarSetBtn?.addEventListener('click', () => {
+      const targetId = currentBottomSpaceport?.id || '';
+      spaceportsPanel?.useSpaceportForMission(targetId);
+      syncSpaceportsChrome();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || uiController.getActiveLeftTab() !== 'spaceports') return;
+      const activeEl = document.activeElement;
+      const tag = activeEl?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || activeEl?.isContentEditable) {
+        return;
+      }
+      if (dashboardModal?.isOpen || document.querySelector('.surface-context-menu.open')) {
+        return;
+      }
+      e.preventDefault();
+      uiController.exitSpaceports();
     });
 
     uiController.onLeftTabChange((tabName, { collapsed }) => {
@@ -842,7 +1057,9 @@ async function bootstrap() {
         const viewer = ensureEarthSpaceportViewer();
         viewer?.activate();
         spaceportsPanel?.onTabActivated();
+        syncSpaceportsChrome();
       } else {
+        hoveredSpaceport = null;
         earthSpaceportViewer?.deactivate();
       }
     });

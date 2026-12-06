@@ -508,8 +508,240 @@ body.spaceports-tab-active.left-collapsed:not(.surface-mode):not([data-shell-sur
   left: var(--left-rail-width);
 }
 
-body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) #telemetry-panel {
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) #telemetry-panel,
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) #top-floating-bar,
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) #right-toolbar,
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) #right-info-drawer,
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) #ruler-panel,
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) #bottom-dock,
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) #pick-coord-banner,
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) .spaceports-earth-hud {
+  display: none !important;
+}
+
+/* ============================================================
+   Dedicated Spaceports Mode UI (Top Bar, Right Toolbar, Bottom Bar)
+   ============================================================ */
+.spaceports-top-bar {
   display: none;
+  position: fixed;
+  top: 14px;
+  left: calc(var(--left-dock-width) + 14px);
+  z-index: 20;
+  width: auto;
+  max-width: min(560px, max(0px, calc(100vw - var(--left-dock-width) - 86px)));
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+  transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) .spaceports-top-bar {
+  display: flex;
+}
+
+body.spaceports-tab-active.left-collapsed:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) .spaceports-top-bar {
+  left: calc(var(--left-rail-width) + 14px);
+  max-width: min(560px, max(0px, calc(100vw - var(--left-rail-width) - 86px)));
+}
+
+.spaceports-top-row {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-radius: var(--radius-xs);
+  backdrop-filter: blur(10px);
+}
+
+.spaceports-exit-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.spaceports-exit-btn:hover {
+  background: rgba(239, 68, 68, 0.26);
+  border-color: rgba(239, 68, 68, 0.78);
+  color: #ffffff;
+}
+
+.spaceports-top-search-row {
+  pointer-events: auto;
+}
+
+.spaceports-search-box {
+  width: 100%;
+}
+
+.spaceports-right-toolbar {
+  display: none;
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 16;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) .spaceports-right-toolbar {
+  display: flex;
+}
+
+.spaceports-bottom-bar {
+  display: none;
+  position: fixed;
+  left: calc(var(--left-dock-width) + 14px);
+  right: 14px;
+  bottom: 14px;
+  z-index: 18;
+  pointer-events: none;
+  transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.spaceports-tab-active:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) .spaceports-bottom-bar {
+  display: flex;
+}
+
+body.spaceports-tab-active.left-collapsed:not(.surface-mode):not([data-shell-surface="lunar-horizon"]) .spaceports-bottom-bar {
+  left: calc(var(--left-rail-width) + 14px);
+}
+
+.spaceports-bottom-strip {
+  pointer-events: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-radius: var(--radius-xs);
+  backdrop-filter: blur(10px);
+  flex-wrap: wrap;
+}
+
+.spaceports-bottom-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.spaceports-bottom-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sx-blue);
+  box-shadow: 0 0 8px rgba(77, 181, 255, 0.65);
+  flex-shrink: 0;
+}
+
+.spaceports-bottom-dot.is-active {
+  background: var(--sx-nominal);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+}
+
+.spaceports-bottom-dot.is-hover {
+  background: #93c5fd;
+  box-shadow: 0 0 8px rgba(147, 197, 253, 0.75);
+}
+
+.spaceports-bottom-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.spaceports-bottom-name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.spaceports-bottom-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--hud-border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.spaceports-bottom-badge.is-active {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+}
+
+.spaceports-bottom-badge.is-selected {
+  border-color: rgba(77, 181, 255, 0.45);
+  background: rgba(77, 181, 255, 0.14);
+  color: var(--sx-blue-text);
+}
+
+.spaceports-bottom-cells {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.spaceports-bottom-set-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(77, 181, 255, 0.55);
+  background: rgba(77, 181, 255, 0.16);
+  color: #e0f2fe;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.spaceports-bottom-set-btn:hover:not(:disabled) {
+  background: rgba(77, 181, 255, 0.3);
+  border-color: var(--sx-blue);
+  color: #ffffff;
+}
+
+.spaceports-bottom-set-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .drawer-top-header {
