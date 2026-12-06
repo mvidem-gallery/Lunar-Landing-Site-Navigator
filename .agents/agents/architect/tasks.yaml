@@ -340,7 +340,7 @@ tasks:
 
   - id: T-026
     owner: architect-ops
-    status: pending
+    status: done
     title: Create root README.md and prepare repository for GitHub push
     branch: architect-ops/github-readme-and-prep
     targets:
