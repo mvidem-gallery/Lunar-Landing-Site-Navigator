@@ -1,5 +1,5 @@
 {
   "status": "DONE",
-  "summary": "Reviewed CHG-FE-018, closed T-024, merged frontend/spaceports-dedicated-ui into prompt/spaceports-dedicated-ui, and verified npm run build passes.",
-  "task_id": "T-024"
+  "summary": "Closed T-025, merged frontend/fix-spaceports-tdz-crash into prompt/fix-spaceports-tdz-crash, verified npm run build and headless Chrome bootstrap with zero errors.",
+  "task_id": "T-025"
 }
