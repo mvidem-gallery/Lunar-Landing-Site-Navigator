@@ -308,7 +308,7 @@ tasks:
 
   - id: T-024
     owner: frontend
-    status: ready
+    status: done
     title: Replace 3D Moon UI with dedicated Spaceports UI and exit button in Cosmoports mode
     branch: frontend/spaceports-dedicated-ui
     targets:
