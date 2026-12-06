@@ -138,9 +138,9 @@ export async function requestJson(
 }
 
 /**
- * Executes a binary (ArrayBuffer) request against the unified API gateway.
+ * Executes a checked fetch and returns the raw Response alongside a signal cleanup callback.
  */
-export async function requestBinary(
+async function fetchChecked(
   path,
   { method = 'GET', query = null, headers = {}, signal = null, timeoutMs = DEFAULT_TIMEOUT_MS } = {}
 ) {
@@ -165,11 +165,39 @@ export async function requestBinary(
       });
     }
 
+    return { res, cleanup };
+  } catch (error) {
+    cleanup();
+    throw error;
+  }
+}
+
+/**
+ * Executes a binary (ArrayBuffer) request against the unified API gateway.
+ */
+export async function requestBinary(path, options = {}) {
+  const { res, cleanup } = await fetchChecked(path, options);
+  try {
     if (res.status === 204) {
       return null;
     }
-
     return await res.arrayBuffer();
+  } finally {
+    cleanup();
+  }
+}
+
+/**
+ * Executes a binary request and returns both the ArrayBuffer and Response headers (or null on 204).
+ */
+export async function requestBinaryWithHeaders(path, options = {}) {
+  const { res, cleanup } = await fetchChecked(path, options);
+  try {
+    if (res.status === 204) {
+      return null;
+    }
+    const buffer = await res.arrayBuffer();
+    return { buffer, headers: res.headers };
   } finally {
     cleanup();
   }
@@ -218,16 +246,5 @@ export async function getGatewayHealth({ signal = null, timeoutMs = 5000 } = {})
     cache: 'no-store',
     signal,
     timeoutMs,
-  });
-}
-
-/**
- * GET /api/openapi.yaml — Retrieve OpenAPI 3.0.3 contract YAML.
- */
-export async function getOpenApiSpec({ signal = null } = {}) {
-  return requestText('/api/openapi.yaml', {
-    method: 'GET',
-    headers: { Accept: 'application/yaml, text/plain' },
-    signal,
   });
 }
