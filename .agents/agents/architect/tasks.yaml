@@ -280,7 +280,7 @@ tasks:
 
   - id: T-023
     owner: frontend
-    status: ready
+    status: done
     title: Remove unused legacy shims, dead functions, and redundant/dead UI buttons
     branch: frontend/cleanup-unused-logic-and-buttons
     targets:
