@@ -36,14 +36,6 @@ export function getCompatibleRocketsForSpaceport(spaceportId, rockets = []) {
 }
 
 /**
- * Clears in-memory catalog and file-list caches (primarily for testing).
- */
-export function clearTrajectoryApiCache() {
-  cachedCatalog = null;
-  cachedFiles = null;
-}
-
-/**
  * GET /api/trajectory/catalog — Get spaceports, rockets, and spacecraft catalog.
  */
 export async function getTrajectoryCatalog({ force = false, signal = null } = {}) {
@@ -99,17 +91,6 @@ export async function getTrajectoryJobResult(jobId, part = 'all', { signal = nul
     query: { part },
     signal,
   });
-}
-
-/**
- * GET /trajectories/{fileName} — Fetch trajectory JSON asset (local or Google Drive).
- */
-export async function fetchTrajectoryAsset(fileNameOrUrl, { signal = null } = {}) {
-  const path =
-    fileNameOrUrl.startsWith('/') || fileNameOrUrl.startsWith('http')
-      ? fileNameOrUrl
-      : `/trajectories/${encodeURIComponent(fileNameOrUrl)}`;
-  return requestJson(path, { method: 'GET', signal });
 }
 
 /**

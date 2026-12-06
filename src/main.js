@@ -648,11 +648,6 @@ async function bootstrap() {
       },
     });
 
-    // Друга кнопка лінійки на лівій рейці
-    uiController.railRulerBtn?.addEventListener('click', () => {
-      rulerTool.toggle();
-    });
-
     moonCoordPicker = new MoonCoordPicker({
       camera: sceneManager.camera,
       moonGroup,

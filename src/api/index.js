@@ -2,16 +2,13 @@ export {
   ApiError,
   buildUrl,
   getGatewayHealth,
-  getOpenApiSpec,
   requestBinary,
   requestJson,
   requestText,
 } from './client.js';
 
 export {
-  clearTrajectoryApiCache,
   extractScheduleFromGeneratedResult,
-  fetchTrajectoryAsset,
   generateMissionTrajectory,
   getTrajectoryCatalog,
   getTrajectoryJobResult,

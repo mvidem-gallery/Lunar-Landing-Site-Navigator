@@ -79,3 +79,8 @@ changes:
     branch: frontend/revert-moon-polar-caps
     status: active
     summary: Remove MoonPolarCap polar surface changes (T-020/T-021) and restore quadtreeTileManager.js and imagery.js to pre-T-020 state (T-022)
+  - id: CHG-FE-017
+    class: big
+    branch: frontend/cleanup-unused-logic-and-buttons
+    status: active
+    summary: Remove 7 unused legacy shim files, dead API/math/imagery helpers, floating-mode LandingSitesMenu branches, duplicate rail/bottom-dock buttons, and wire SurfaceViewport to lunarHorizon API client (T-023)

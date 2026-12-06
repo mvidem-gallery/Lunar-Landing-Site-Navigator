@@ -22,6 +22,11 @@ import {
   landerOrbitPosition,
 } from '../lunar-horizon/math.js';
 import { GLOBAL_WIDTH, GLOBAL_HEIGHT, loadPackedDem } from '../lunar-horizon/dem.js';
+import {
+  getLunarHorizonEphemeris,
+  getLunarHorizonImagery,
+  getLunarHorizonTerrainDetail,
+} from '../api/lunarHorizon.js';
 
 const IS_LITTLE_ENDIAN = new Uint16Array(new Uint8Array([1, 0]).buffer)[0] === 1;
 const MIN_SIM_MS = Date.UTC(2000, 0, 1, 0, 0, 0);
@@ -1160,23 +1165,23 @@ export class SurfaceViewport {
       this._detailTileCache.set(cacheKey, cached);
       return cached;
     }
-    const query = new URLSearchParams({ lat: latKey, lon: lonKey });
-    if (layer) query.set('detail', layer);
-    const response = await fetch(`/api/lunar-horizon/terrain-detail?${query}`, {
-      signal: AbortSignal.timeout(timeoutMs),
+    const result = await getLunarHorizonTerrainDetail({
+      lat: latKey,
+      lon: lonKey,
+      detail: layer || null,
+      timeoutMs,
     });
-    if (response.status === 204) {
+    if (!result) {
       this._detailTileCache.set(cacheKey, undefined);
       return undefined;
     }
-    if (!response.ok) throw new Error('LOLA elevation data is temporarily unavailable.');
+    const { buffer, headers } = result;
     const [firstRow, firstColumn, rows, columns, density = 64] = (
-      response.headers.get('X-LOLA-Grid') || ''
+      headers.get('X-LOLA-Grid') || ''
     )
       .split(',')
       .map(Number);
-    const buffer = await response.arrayBuffer();
-    const stereo = response.headers.get('X-DEM-Format') === 'float32-km';
+    const stereo = headers.get('X-DEM-Format') === 'float32-km';
     const count = rows * columns;
     if (!rows || !columns || buffer.byteLength !== count * (stereo ? 4 : 2)) {
       throw new Error('Incomplete LOLA elevation data.');
@@ -1357,12 +1362,12 @@ export class SurfaceViewport {
           atlas,
           col,
           row,
-          query: new URLSearchParams({
+          params: {
             x,
             y: plan.firstY + row,
             z: plan.z,
             projection: plan.projection,
-          }),
+          },
         };
       }).sort((a, b) => {
         const center = (plan.count - 1) / 2;
@@ -1418,10 +1423,10 @@ export class SurfaceViewport {
     this._showProgress('imagery', 0, tiles.length, `Orbital tiles: 0 / ${tiles.length}`);
     const result = await loadImageryBatch(
       tiles,
-      async ({ atlas, col, row, query }, signal) => {
-        const response = await fetch(`/api/lunar-horizon/imagery?${query}`, { signal });
-        if (!response.ok) throw new Error('Imagery unavailable');
-        const bitmap = await createImageBitmap(await response.blob());
+      async ({ atlas, col, row, params }, signal) => {
+        const buffer = await getLunarHorizonImagery({ ...params, signal });
+        if (!buffer) throw new Error('Imagery unavailable');
+        const bitmap = await createImageBitmap(new Blob([buffer]));
         try {
           signal.throwIfAborted();
           atlas.context.drawImage(bitmap, col * 256, row * 256, 256, 256);
@@ -1544,8 +1549,8 @@ export class SurfaceViewport {
     return result;
   }
 
-  _ephemerisQuery(m, ground) {
-    return new URLSearchParams({
+  _ephemerisParams(m, ground) {
+    return {
       lat: m.lat,
       lon: m.lon,
       alt: (ground + m.height) / 1000,
@@ -1553,19 +1558,18 @@ export class SurfaceViewport {
       end: new Date(m.end).toISOString(),
       step: m.step,
       view: 'sky-v1',
-    });
+    };
   }
 
   async _loadEphemeris(m, ground) {
-    const query = this._ephemerisQuery(m, ground);
-    const key = `lunar-sky-v1:${query}`;
+    const params = this._ephemerisParams(m, ground);
+    const key = `lunar-sky-v1:${new URLSearchParams(params)}`;
     try {
       const stored = sessionStorage.getItem(key);
       if (stored) return JSON.parse(stored);
     } catch {}
-    const response = await fetch(`/api/lunar-horizon/ephemeris?${query}`);
-    const data = await response.json();
-    if (!response.ok || data.error) throw new Error(data.error || 'Could not retrieve ephemerides.');
+    const data = await getLunarHorizonEphemeris(params);
+    if (data?.error) throw new Error(data.error);
     try {
       sessionStorage.setItem(key, JSON.stringify(data));
     } catch {}
@@ -1703,16 +1707,12 @@ export class SurfaceViewport {
     this._paramDom.alternative.textContent = 'Searching for nearest later suitable window…';
     this._paramDom.retryWindow.hidden = true;
     try {
-      const query = this._ephemerisQuery(
+      const params = this._ephemerisParams(
         { ...m, start: m.end, end: extension, step: effectiveStep(extension - m.end, m.step) },
         tr.ground
       );
-      query.set('target', 'sun');
-      const response = await fetch(`/api/lunar-horizon/ephemeris?${query}`, {
-        signal: AbortSignal.timeout(135000),
-      });
-      const data = await response.json();
-      if (!response.ok || !data.sun?.length) throw new Error('Could not retrieve future ephemerides.');
+      const data = await getLunarHorizonEphemeris({ ...params, target: 'sun', timeoutMs: 135000 });
+      if (!data.sun?.length) throw new Error('Could not retrieve future ephemerides.');
       if (current !== this._version) return;
       const future = data.sun
         .filter((row) => row[0] > m.end)
