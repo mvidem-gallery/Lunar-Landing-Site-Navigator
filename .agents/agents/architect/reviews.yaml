@@ -148,3 +148,10 @@ reviews:
     patch_id: a5a00a551875e2bcd798e6fe6efc0dfee994b57c
     verdict: reviewed-ok
     summary: Replaced 3D Moon UI with dedicated Spaceports top bar (search + EXIT SPACEPORTS), right globe toolbar, bottom telemetry strip (SET FOR MISSION), and Escape/exitSpaceports flow in Cosmoports mode (T-024).
+  - change_id: CHG-FE-019
+    role: frontend
+    class: medium
+    commit_sha: f8278f7416aae5963fd5b38ead025f2026949702
+    patch_id: merged-to-main
+    verdict: reviewed-ok
+    summary: Moved Spaceports DOM refs and syncSpaceportsChrome above MissionPanel initialization in src/main.js to fix bootstrap TDZ ReferenceError (T-025).
