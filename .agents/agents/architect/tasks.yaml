@@ -328,7 +328,7 @@ tasks:
 
   - id: T-025
     owner: frontend
-    status: ready
+    status: done
     title: Fix ReferenceError TDZ crash on spTopMissionNameEl during bootstrap in src/main.js
     branch: frontend/fix-spaceports-tdz-crash
     targets:
