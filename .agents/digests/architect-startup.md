@@ -10,10 +10,10 @@
 - `architect-ops`: **DONE** (task `T-006`) — Initialized report (lunar-report-dss) and trajectory (Lunar-Window-Navigator) git submodules across main repo and .worktrees/{architect-ops,backend,architect}, installed lunar-report-dss Node dependencies, built launch-window-prediction release binary (target/release/launch-window-prediction.exe), and verified npm run build passes.
 
 ## Active Dispatch Board (`.agents/architect/tasks.yaml`)
-- None
+- `T-024` (`frontend`, **ready**): Replace 3D Moon UI with dedicated Spaceports UI and exit button in Cosmoports mode
 
 ## Ready to Launch in Parallel
-- None
+- `frontend` -> `T-024`: Replace 3D Moon UI with dedicated Spaceports UI and exit button in Cosmoports mode
 
 ## Review SLA Queue (Backend)
 - None
