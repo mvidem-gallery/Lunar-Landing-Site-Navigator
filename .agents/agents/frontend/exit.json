@@ -1,5 +1,5 @@
 {
-  "status": "AWAITING_REVIEW",
-  "task_id": "T-023",
-  "summary": "Completed T-023 cleanup: deleted 7 unused legacy shim files, removed dead helpers in imagery/math/api/data clients, wired SurfaceViewport to lunarHorizon API client, removed floating-mode LandingSitesMenu branches, and deduplicated redundant left-rail and bottom-dock toolbar buttons. Registered CHG-FE-017 (big) and verified npm run build passes (10/12 gateway tests pass; 2 report tests fail in worktree due to uninitialized services/report/lunar-report-dss submodule)."
+  "status": "DONE",
+  "summary": "Fixed ReferenceError TDZ crash on spTopMissionNameEl during bootstrap in src/main.js by moving Spaceports DOM element declarations, state variables, and syncSpaceportsChrome() above MissionPanel initialization, verified with npm run build (0 errors).",
+  "task_id": "T-025"
 }

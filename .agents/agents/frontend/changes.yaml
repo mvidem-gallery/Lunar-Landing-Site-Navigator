@@ -89,3 +89,8 @@ changes:
     branch: frontend/spaceports-dedicated-ui
     status: active
     summary: Replace 3D Moon UI with dedicated Spaceports top bar, right toolbar, bottom telemetry strip, and exit flow in Cosmoports mode (T-024)
+  - id: CHG-FE-019
+    class: medium
+    branch: frontend/fix-spaceports-tdz-crash
+    status: active
+    summary: Move Spaceports DOM refs and syncSpaceportsChrome above MissionPanel initialization in src/main.js to fix bootstrap TDZ ReferenceError (non-breaking, non-structural bugfix for T-025)
